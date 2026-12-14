@@ -255,27 +255,58 @@
          place with depth. Both overscan their travel so a pan never
          opens a gap at the frame's edge. */
       .layer-sky{position:absolute;left:0;top:-4%;width:150%;height:25%;background:var(--img-layer-sky) center/100% 100% no-repeat;z-index:1;pointer-events:none;will-change:transform}
-      .layer-fg{position:absolute;left:-15%;bottom:-8%;width:130%;height:27%;background:var(--img-layer-fg) repeat-x left bottom/auto 100%;z-index:6;pointer-events:none;will-change:transform}
-      /* Townsfolk stroll the ground layer, behind the buildings'
-         plates and the foreground framing; taps pass straight through. */
-      .walker-layer{position:absolute;inset:0;z-index:2;pointer-events:none}
-      .walker{position:absolute;left:0;top:0;width:3.4%;aspect-ratio:1/1;background-image:var(--img-sheet-walkers);background-repeat:no-repeat;background-size:400% 400%;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35));will-change:transform}
-      .city-tools{position:absolute;right:.45rem;bottom:.45rem;z-index:9;display:flex;flex-direction:column;gap:.3rem}
+      .layer-fg{position:absolute;left:-15%;bottom:-8%;width:130%;height:27%;background:var(--img-layer-fg) repeat-x left bottom/auto 100%;z-index:30;pointer-events:none;will-change:transform}
+      /* One light for the whole city: a warm grade falling from the
+         upper left over ground and horizon alike, so painted ground,
+         sky and foreground framing share a single sun. Buildings sit
+         above it; their own shadows all fall the same way — low and
+         to the lower right. */
+      .city-world::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(115% 85% at 30% 4%,rgba(255,216,150,.13),rgba(255,216,150,0) 55%),radial-gradient(130% 110% at 52% 118%,rgba(8,14,5,.18),rgba(8,14,5,0) 58%)}
+      .city-tools{position:absolute;right:.45rem;bottom:.45rem;z-index:40;display:flex;flex-direction:column;gap:.3rem}
       .city-tools button{width:36px;height:36px;min-height:36px;border-radius:50%;background:rgba(8,14,34,.88);border:1px solid var(--border);color:var(--gold-light);font-size:1rem;font-weight:900;display:grid;place-items:center;box-shadow:0 3px 10px rgba(0,0,0,.45);padding:0}
-      /* Buildings stand IN the ground: transparent sprite with its dirt
-         apron and contact shadow baked in — no card, no frame, no box.
-         Anchored by the ground point at the sprite's base. */
-      .bld{position:absolute;transform:translate(-50%,-100%);background:none;border:none;padding:0;width:12%;cursor:pointer;z-index:3;min-height:0}
-      .bld .art{display:block;width:100%;aspect-ratio:1/1;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
+      /* Buildings stand IN the ground — no card, no frame, no box.
+         Three things seat every building into the terrain:
+         1. a terrain socket (::before): the patch of earth that
+            building actually stands on — packed, worn ground inside
+            the walls; worked soil outside them — feathered into the
+            grass on every side so there is no edge to read as
+            "pasted on";
+         2. a contact shadow (::after): one soft shadow, offset to
+            the lower right like every shadow in the Vale, blurred
+            until it has no rim — weight, not a sticker outline;
+         3. perspective: renderCity scales each building by its
+            ground row (--gs) and stacks nearer rows above farther
+            ones, so scale and overlap obey the ground's own depth.
+         The sprite's old painted dirt disc is gone from the sheets
+         themselves; only a whisper of baked shadow remains there. */
+      .bld{position:absolute;transform:translate(-50%,-100%);background:none;border:none;padding:0;width:calc(12% * var(--gs,1));cursor:pointer;z-index:3;min-height:0}
+      .bld::before{content:"";position:absolute;left:50%;top:74%;width:158%;aspect-ratio:2.1/1;transform:translateX(-50%);border-radius:50%;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,rgba(126,106,64,.50),rgba(102,90,54,.34) 46%,rgba(80,88,48,.16) 68%,rgba(80,88,48,0) 78%);-webkit-mask-image:radial-gradient(ellipse closest-side,#000 52%,transparent 76%);mask-image:radial-gradient(ellipse closest-side,#000 52%,transparent 76%)}
+      .bld::after{content:"";position:absolute;left:54%;top:85%;width:92%;aspect-ratio:3.4/1;transform:translateX(-50%);border-radius:50%;pointer-events:none;background:radial-gradient(ellipse,rgba(10,13,5,.52),rgba(10,13,5,.24) 55%,rgba(10,13,5,0) 72%);filter:blur(3px)}
+      .bld .art{position:relative;z-index:2;display:block;width:100%;aspect-ratio:1/1;filter:drop-shadow(3px 4px 4px rgba(24,20,8,.28)) saturate(1.02);-webkit-mask-image:linear-gradient(to bottom,#000 93%,rgba(0,0,0,.88) 100%);mask-image:linear-gradient(to bottom,#000 93%,rgba(0,0,0,.88) 100%)}
       .bld .art .spr{border-radius:0}
-      .bld .plate{position:absolute;left:50%;transform:translateX(-50%);top:calc(100% - 4px);max-width:165%;background:rgba(6,11,29,.85);border:1px solid rgba(245,197,66,.75);border-radius:999px;color:#fff;font-size:.58rem;font-weight:800;padding:.1rem .4rem;line-height:1.2;white-space:nowrap;pointer-events:none;text-align:center}
-      .bld .plate em{display:block;font-style:normal;color:var(--gold-light);font-size:.54rem}
+      /* Worked ground for the resource buildings outside the walls —
+         each one wears the soil it works: tilled rows for the
+         grainfields, a mossy clearing for the grove, grey scree for
+         the quarry, dark ember earth for the mine, pale gravel for
+         the mint. Same feather, same light — different honest dirt. */
+      .bld[data-key="grainfields"]::before{background:repeating-linear-gradient(96deg,rgba(146,110,52,.34) 0 7px,rgba(104,78,36,.34) 7px 14px),radial-gradient(ellipse at 50% 45%,rgba(150,118,58,.48),rgba(110,88,44,.30) 52%,rgba(84,90,46,.14) 70%,rgba(84,90,46,0) 78%)}
+      .bld[data-key="shardwood"]::before{background:radial-gradient(ellipse at 50% 45%,rgba(74,92,44,.55),rgba(70,84,44,.34) 50%,rgba(66,80,42,.15) 70%,rgba(66,80,42,0) 78%)}
+      .bld[data-key="quarry"]::before{background:radial-gradient(ellipse at 38% 40%,rgba(168,166,158,.40),rgba(140,138,130,0) 42%),radial-gradient(ellipse at 50% 45%,rgba(128,126,118,.48),rgba(110,108,100,.30) 52%,rgba(92,94,84,.14) 70%,rgba(92,94,84,0) 78%)}
+      .bld[data-key="emberdeep"]::before{background:radial-gradient(ellipse at 50% 48%,rgba(255,110,40,.13),rgba(255,110,40,0) 46%),radial-gradient(ellipse at 50% 45%,rgba(52,46,40,.58),rgba(58,52,44,.36) 52%,rgba(66,62,50,.15) 70%,rgba(66,62,50,0) 78%)}
+      .bld[data-key="tithemint"]::before{background:radial-gradient(ellipse at 50% 45%,rgba(168,158,128,.44),rgba(140,132,104,.28) 52%,rgba(104,104,74,.13) 70%,rgba(104,104,74,0) 78%)}
+      .bld.stronghold::before{width:138%;background:radial-gradient(ellipse at 50% 45%,rgba(146,138,120,.46),rgba(118,110,92,.30) 50%,rgba(88,90,66,.14) 70%,rgba(88,90,66,0) 78%)}
+      .bld.plot::before{background:radial-gradient(ellipse at 50% 45%,rgba(140,116,70,.34),rgba(112,94,56,.20) 52%,rgba(84,90,48,.10) 70%,rgba(84,90,48,0) 78%)}
+      /* The nameplate is a small sign planted at the building's feet,
+         not a pill floating over the grass: dark wood, a post, and
+         the same low shadow as everything else in the Vale. */
+      .bld .plate{position:absolute;z-index:3;left:50%;transform:translateX(-50%);top:calc(100% + 4px);max-width:170%;background:linear-gradient(180deg,rgba(43,34,20,.93),rgba(24,19,12,.95));border:1px solid rgba(0,0,0,.55);outline:1px solid rgba(245,197,66,.20);border-radius:5px;box-shadow:0 2px 3px rgba(10,10,5,.45),inset 0 1px 0 rgba(255,235,180,.14);color:#fff;font-size:.57rem;font-weight:800;padding:.13rem .45rem .15rem;line-height:1.2;white-space:nowrap;pointer-events:none;text-align:center}
+      .bld .plate::before{content:"";position:absolute;left:50%;top:-5px;width:3px;height:5px;transform:translateX(-50%);background:#241b10;border-radius:1px}
+      .bld .plate em{display:block;font-style:normal;color:var(--gold-light);font-size:.53rem}
       .bld:active .art{transform:scale(.97)}
-      .bld.stronghold{width:21%;z-index:4}
-      .bld.small{width:8.5%}
-      .bld.plot .art{filter:none}
-      .bld.plot .plate{border-style:dashed;color:var(--gold-light)}
-      .field-label{position:absolute;left:10px;bottom:8px;background:rgba(6,11,29,.85);border:1px solid #86efac;color:#bbf7d0;border-radius:999px;padding:.15rem .5rem;font-size:.65rem;font-weight:800;letter-spacing:.04em}
+      .bld.stronghold{width:calc(21% * var(--gs,1))}
+      .bld.small{width:calc(8.5% * var(--gs,1))}
+      .bld.plot .plate{color:var(--gold-light)}
+      .field-label{position:absolute;z-index:15;left:10px;bottom:8px;background:linear-gradient(180deg,rgba(43,34,20,.92),rgba(24,19,12,.94));border:1px solid rgba(0,0,0,.55);outline:1px solid rgba(134,239,172,.25);color:#bbf7d0;border-radius:5px;box-shadow:0 2px 3px rgba(10,10,5,.45);padding:.18rem .5rem;font-size:.65rem;font-weight:800;letter-spacing:.04em}
       .city-legend{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.5rem}
       .quest-btn{width:100%;text-align:left;background:linear-gradient(90deg,#7c2d12,#b45309);border:1.5px solid var(--accent);color:#fff;border-radius:10px;padding:.6rem .7rem;display:flex;gap:.6rem;align-items:center}
       .quest-btn b{color:var(--gold-light)}
@@ -636,8 +667,10 @@
     // Level-tier art: the landscape itself evolves as a building rises.
     // Tier I (Lv 1-7) rough and small, Tier II (Lv 8-14) built-up,
     // Tier III (Lv 15-21) grand — three baked sheets, same painted style,
-    // every cell keyed transparent with its dirt apron + contact shadow
-    // baked in, so a building stands IN the ground, never on a card.
+    // every cell keyed transparent. The sheets carry only a whisper of
+    // soft shadow at the base; the real seating — worked-earth socket
+    // and contact shadow — is laid into the ground by the .bld CSS,
+    // so a building stands IN the terrain, never on a card.
     function bldTier(level) { return level >= 15 ? 3 : level >= 8 ? 2 : 1; }
     function bldSheet(level) { var t = bldTier(level || 1); return t === 3 ? "sheet-bld-late.png" : t === 2 ? "sheet-buildings.png" : "sheet-bld-early.png"; }
     function buildingArt(icon, level) {
@@ -1940,16 +1973,23 @@
       var worldW = Math.round(1150 * z), worldH = Math.round(800 * z);
       html += '<div class="city-frame">';
       html += '<div class="city-viewport" id="city-viewport"><div class="city-world" style="width:' + worldW + 'px;height:' + worldH + 'px" role="group" aria-label="Emberhold city — drag to look around, tap a building to open it">';
-      // Depth: far horizon behind everything, townsfolk on the ground.
-      html += '<div class="layer-sky" aria-hidden="true"></div><div class="walker-layer" id="walker-layer" aria-hidden="true"></div>';
+      // Depth: far horizon behind everything, then the buildings,
+      // each seated on its own worked patch of ground.
+      html += '<div class="layer-sky" aria-hidden="true"></div>';
       BUILDING_KEYS.forEach(function(key){
         var pos=CITY_LAYOUT[key]; if(!pos) return;
         var def=BUILDINGS[key]; var lvl=g(S.buildings,key);
+        // Perspective: the ground's far rows stand smaller, its near
+        // rows larger, and near rows overlap far ones — the same
+        // depth the painted ground itself uses. --gs carries the
+        // row's scale into the .bld width; z-index stacks by row.
+        var gs=(0.84+pos.y*0.0038).toFixed(3);
+        var seat='left:'+pos.x+'%;top:'+pos.y+'%;--gs:'+gs+';z-index:'+(4+Math.round(pos.y/9));
         if(lvl>0){
-          html += '<button class="bld '+(pos.cls||"")+'" style="left:'+pos.x+'%;top:'+pos.y+'%" data-act="open-building" data-key="'+key+'" aria-label="'+esc(def.name)+' level '+lvl+'"><span class="art">'+buildingArt(def.icon,lvl)+'</span><span class="plate">'+esc(CITY_SHORT[key] || def.name)+'<em>Lv '+lvl+'</em></span></button>';
+          html += '<button class="bld '+(pos.cls||"")+'" style="'+seat+'" data-act="open-building" data-key="'+key+'" aria-label="'+esc(def.name)+' level '+lvl+'"><span class="art">'+buildingArt(def.icon,lvl)+'</span><span class="plate">'+esc(CITY_SHORT[key] || def.name)+'<em>Lv '+lvl+'</em></span></button>';
         } else {
           var building0=S.queues.some(function(q){ return q.kind==="build"&&q.key===key; });
-          html += '<button class="bld plot '+(pos.cls||"")+'" style="left:'+pos.x+'%;top:'+pos.y+'%" data-act="open-plot" data-zone="'+zoneOf(key)+'" aria-label="Open plot for '+esc(def.name)+' — tap to open the Build menu"><span class="art"><img src="' + window.EMBER_ASSETS["plot.png"] + '" alt="" style="width:100%;height:100%;object-fit:contain"/></span><span class="plate">'+(building0?"Building…":"Open Plot")+'<em>'+esc(CITY_SHORT[key] || def.name)+'</em></span></button>';
+          html += '<button class="bld plot '+(pos.cls||"")+'" style="'+seat+'" data-act="open-plot" data-zone="'+zoneOf(key)+'" aria-label="Open plot for '+esc(def.name)+' — tap to open the Build menu"><span class="art"><img src="' + window.EMBER_ASSETS["plot.png"] + '" alt="" style="width:100%;height:100%;object-fit:contain"/></span><span class="plate">'+(building0?"Building…":"Open Plot")+'<em>'+esc(CITY_SHORT[key] || def.name)+'</em></span></button>';
         }
       });
       html += '<span class="field-label">🌾 RESOURCE FIELDS — OUTSIDE THE WALLS</span>';
@@ -2736,62 +2776,14 @@
     })();
 
     // ------------------------------------------------- city ambience
-    // Townsfolk stroll the streets on baked stride frames
-    // (assets/sheet-walkers.png: 4 townsfolk × 4 frames), and the
-    // depth layers pan at their own rates. One rAF loop drives both.
-    // Walker state lives here only — never in the save — and the loop
-    // re-seeds the walker elements whenever render() rebuilds the city.
-    var WALK_PATHS = [
-      [[8, 26], [92, 26]],            // north avenue
-      [[8, 45], [92, 45]],            // castle-green south street
-      [[8, 64], [92, 64]],            // mid avenue
-      [[8, 79], [92, 79]],            // south avenue
-      [[6, 92], [94, 92]],            // field lane
-      [[35, 30], [35, 79]],           // west cross street (stops shy of the wall walk)
-      [[63, 32], [63, 79]],           // east cross street (stops shy of the wall walk)
-      [[38, 26], [62, 26], [62, 45], [38, 45], [38, 26]] // around the castle green
-    ];
-    // Route geometry in "ground units" (world px at zoom 1: x% of 1150,
-    // y% of 800) so pace and stride phase feel the same at any zoom.
-    var WALK_ROUTES = WALK_PATHS.map(function (pts) {
-      var segs = [], total = 0;
-      for (var i = 0; i + 1 < pts.length; i++) {
-        var dx = (pts[i + 1][0] - pts[i][0]) * 11.5, dy = (pts[i + 1][1] - pts[i][1]) * 8;
-        var len = Math.sqrt(dx * dx + dy * dy);
-        segs.push({ x1: pts[i][0], y1: pts[i][1], x2: pts[i + 1][0], y2: pts[i + 1][1], len: len, at: total });
-        total += len;
-      }
-      return { segs: segs, total: total };
-    });
-    function walkPoint(route, d) {
-      var segs = route.segs;
-      for (var i = 0; i < segs.length; i++) {
-        var s = segs[i];
-        if (d <= s.at + s.len || i === segs.length - 1) {
-          var t = s.len ? Math.min(1, Math.max(0, (d - s.at) / s.len)) : 0;
-          return { x: s.x1 + (s.x2 - s.x1) * t, y: s.y1 + (s.y2 - s.y1) * t, dx: s.x2 - s.x1 };
-        }
-      }
-      var last = segs[segs.length - 1];
-      return { x: last.x2, y: last.y2, dx: last.x2 - last.x1 };
-    }
-    var ambWalkers = null;
-    function seedWalkers() {
-      var rnd = mulberry32(20261214);
-      var variants = [0, 1, 2, 3, 1, 0, 3, 2, 0, 2, 1, 3];
-      ambWalkers = variants.map(function (v, i) {
-        var route = WALK_ROUTES[i % WALK_ROUTES.length];
-        return {
-          route: route, row: v,
-          d: rnd() * route.total, dir: rnd() < 0.5 ? 1 : -1, face: 1,
-          speed: 20 + rnd() * 13, pauseUntil: 0,
-          nextPause: performance.now() + 4000 + rnd() * 9000
-        };
-      });
-    }
+    // The depth layers pan at their own rates — the far horizon
+    // drifts slower than the ground, the near-edge framing a touch
+    // faster — so the still city reads as a place with depth.
+    // (Ambient townsfolk were removed — they read as bouncing
+    // stickers against the grounded buildings. The streets stay
+    // clear until figures can meet the same standard.)
     var ambReduced = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-    var ambLast = 0;
-    function ambienceFrame(ts) {
+    function ambienceFrame() {
       requestAnimationFrame(ambienceFrame);
       var vp = document.getElementById("city-viewport");
       if (!vp || !vp.firstChild) return;
@@ -2804,35 +2796,6 @@
         var fg = world.querySelector(".layer-fg");
         if (fg) fg.style.transform = "translate3d(" + (-vp.scrollLeft * 0.16) + "px," + (-vp.scrollTop * 0.10) + "px,0)";
       }
-      var layer = document.getElementById("walker-layer");
-      if (!layer) return;
-      if (!ambWalkers) seedWalkers();
-      if (layer.childElementCount !== ambWalkers.length) {
-        layer.innerHTML = ambWalkers.map(function () { return '<div class="walker" aria-hidden="true"></div>'; }).join("");
-      }
-      var dt = ambLast ? Math.min(0.05, (ts - ambLast) / 1000) : 0;
-      ambLast = ts;
-      var ww = world.offsetWidth, wh = world.offsetHeight;
-      for (var i = 0; i < ambWalkers.length; i++) {
-        var w = ambWalkers[i], el = layer.children[i];
-        if (!el) continue;
-        var moving = !ambReduced && ts >= w.pauseUntil;
-        if (moving && dt > 0) {
-          w.d += w.dir * w.speed * dt;
-          if (ts >= w.nextPause && w.d > 30 && w.d < w.route.total - 30) {
-            w.pauseUntil = ts + 900 + Math.random() * 2200;
-            w.nextPause = ts + 5000 + Math.random() * 10000;
-          }
-          if (w.d >= w.route.total) { w.d = w.route.total; w.dir = -1; w.pauseUntil = ts + 800 + Math.random() * 1800; }
-          else if (w.d <= 0) { w.d = 0; w.dir = 1; w.pauseUntil = ts + 800 + Math.random() * 1800; }
-        }
-        var p = walkPoint(w.route, w.d);
-        if (p.dx !== 0) w.face = (p.dx > 0 ? 1 : -1) * w.dir;
-        var frame = moving ? Math.floor(w.d * 0.28) % 4 : 0;
-        var bob = moving ? Math.sin(w.d * 0.56) * 1.3 : 0;
-        el.style.backgroundPosition = (frame * 33.333) + "% " + (w.row * 33.333) + "%";
-        el.style.transform = "translate3d(" + (p.x * ww / 100) + "px," + (p.y * wh / 100 + bob) + "px,0) translate(-50%,-96%) scaleX(" + w.face + ")";
-      }
     }
     requestAnimationFrame(ambienceFrame);
 
@@ -2840,9 +2803,9 @@
     // War lines, marching columns and roaming beasts are drawn here,
     // once per animation frame, from the same state tick() advances.
     // render() lays down the empty #war-svg / #map-fx stages each
-    // second and this loop (re)builds whatever children they need —
-    // the same pattern as the city walkers. All motion is
-    // transform-only; nothing here touches the save or the rules.
+    // second and this loop (re)builds whatever children they need.
+    // All motion is transform-only; nothing here touches the save
+    // or the rules.
     var mapView = null; // set by renderMap: { x0, y0, VW, VH }
     var MARCH_COLORS = { attack: "#f87171", gather: "#4ade80", scout: "#bae6fd", rally: "#f5c542", hunt: "#fb923c", trial: "#c4b5fd", wonder: "#f5c542" };
     var SVG_NS = "http://www.w3.org/2000/svg";

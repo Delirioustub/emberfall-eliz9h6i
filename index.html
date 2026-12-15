@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
     <!-- Emberfall is a night game: one ember-dark theme, as designed. -->
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#060b1d" />
@@ -231,12 +231,14 @@
       .col .hero-plate b{color:var(--gold-light)}
       .col .col-count{position:absolute;left:0;top:0;transform:translate(-50%,-150%);background:rgba(6,11,29,.82);border:1px solid rgba(255,255,255,.35);border-radius:999px;color:#fff;font-size:.52rem;font-weight:800;padding:.05rem .34rem;white-space:nowrap;line-height:1.25}
       .roamer{position:absolute;left:0;top:0;background:none;border:none;padding:0;text-align:center;cursor:pointer;pointer-events:auto;min-height:0;will-change:transform}
-      .roamer .icon{display:block;margin:0 auto;filter:drop-shadow(0 4px 4px rgba(0,0,0,.45))}
+      .roamer .icon{display:block;margin:0 auto;filter:drop-shadow(0 4px 4px rgba(0,0,0,.45)) saturate(.95) brightness(.98)}
+      .roamer .icon .spr{-webkit-mask-image:radial-gradient(ellipse 52% 52% at 50% 47%,#000 56%,rgba(0,0,0,.88) 74%,transparent 97%);mask-image:radial-gradient(ellipse 52% 52% at 50% 47%,#000 56%,rgba(0,0,0,.88) 74%,transparent 97%)}
+      .col .sold{-webkit-mask-image:radial-gradient(ellipse 52% 52% at 50% 47%,#000 58%,rgba(0,0,0,.85) 76%,transparent 97%);mask-image:radial-gradient(ellipse 52% 52% at 50% 47%,#000 58%,rgba(0,0,0,.85) 76%,transparent 97%)}
       .roamer .icon .spr{border-radius:8px}
       .roamer .tag{display:block;max-width:104px;margin:1px auto 0;background:rgba(6,11,29,.85);border:1px solid rgba(251,146,60,.8);color:#fff;border-radius:6px;font-size:.53rem;font-weight:700;line-height:1.15;padding:.08rem .25rem}
       .roamer .tag b{color:#fdba74;display:block;font-size:.55rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
       .roamer.engaged .icon{filter:drop-shadow(0 0 9px rgba(239,68,68,.95)) drop-shadow(0 4px 4px rgba(0,0,0,.45))}
-      @media (prefers-reduced-motion: reduce){ .war-line{animation:none} }
+      @media (prefers-reduced-motion: reduce){ .war-line{animation:none} .mtile.burning .icon{animation:none} }
       .menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
       @media(min-width:40rem){.menu-grid{grid-template-columns:1fr 1fr 1fr}}
       .menu-btn{display:flex;flex-direction:column;align-items:center;gap:.35rem;padding:.9rem .4rem;text-align:center}
@@ -254,8 +256,8 @@
          the near-edge framing a touch faster, so the city reads as a
          place with depth. Both overscan their travel so a pan never
          opens a gap at the frame's edge. */
-      .layer-sky{position:absolute;left:0;top:-4%;width:150%;height:25%;background:var(--img-layer-sky) center/100% 100% no-repeat;z-index:1;pointer-events:none;will-change:transform}
-      .layer-fg{position:absolute;left:-15%;bottom:-8%;width:130%;height:27%;background:var(--img-layer-fg) repeat-x left bottom/auto 100%;z-index:30;pointer-events:none;will-change:transform}
+      .layer-sky{position:absolute;left:0;top:-4%;width:150%;height:25%;background:var(--img-layer-sky) center/100% 100% no-repeat;z-index:1;pointer-events:none}
+      .layer-fg{position:absolute;left:-15%;bottom:-8%;width:130%;height:27%;background:var(--img-layer-fg) repeat-x left bottom/auto 100%;z-index:30;pointer-events:none}
       /* One light for the whole city: a warm grade falling from the
          upper left over ground and horizon alike, so painted ground,
          sky and foreground framing share a single sun. Buildings sit
@@ -280,10 +282,19 @@
          The sprite's old painted dirt disc is gone from the sheets
          themselves; only a whisper of baked shadow remains there. */
       .bld{position:absolute;transform:translate(-50%,-100%);background:none;border:none;padding:0;width:calc(12% * var(--gs,1));cursor:pointer;z-index:3;min-height:0}
-      .bld::before{content:"";position:absolute;left:50%;top:74%;width:158%;aspect-ratio:2.1/1;transform:translateX(-50%);border-radius:50%;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,rgba(126,106,64,.50),rgba(102,90,54,.34) 46%,rgba(80,88,48,.16) 68%,rgba(80,88,48,0) 78%);-webkit-mask-image:radial-gradient(ellipse closest-side,#000 52%,transparent 76%);mask-image:radial-gradient(ellipse closest-side,#000 52%,transparent 76%)}
-      .bld::after{content:"";position:absolute;left:54%;top:85%;width:92%;aspect-ratio:3.4/1;transform:translateX(-50%);border-radius:50%;pointer-events:none;background:radial-gradient(ellipse,rgba(10,13,5,.52),rgba(10,13,5,.24) 55%,rgba(10,13,5,0) 72%);filter:blur(3px)}
-      .bld .art{position:relative;z-index:2;display:block;width:100%;aspect-ratio:1/1;filter:drop-shadow(3px 4px 4px rgba(24,20,8,.28)) saturate(1.02);-webkit-mask-image:linear-gradient(to bottom,#000 93%,rgba(0,0,0,.88) 100%);mask-image:linear-gradient(to bottom,#000 93%,rgba(0,0,0,.88) 100%)}
-      .bld .art .spr{border-radius:0}
+      /* Seating geometry: every sprite cell in the three tier sheets
+         rests its painted base at 98.2% of the cell height, so the
+         socket and the contact shadow are centred on that true base
+         line — the worked earth sits UNDER the building and the shadow
+         hugs its feet, never floating in front of it. The feathering
+         is done by the gradients' own transparent stops: no CSS mask
+         and no filter is stacked on the art (a filter+mask stack on
+         seventeen sprites over one huge world layer is what mobile
+         WebKit refused to composite — the city painted black). */
+      .bld::before{content:"";position:absolute;left:50%;top:60%;width:150%;aspect-ratio:2.1/1;transform:translateX(-50%);border-radius:50%;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,rgba(126,106,64,.50),rgba(102,90,54,.34) 46%,rgba(80,88,48,.16) 68%,rgba(80,88,48,0) 78%)}
+      .bld::after{content:"";position:absolute;left:54%;top:84%;width:96%;aspect-ratio:3.2/1;transform:translateX(-50%);border-radius:50%;pointer-events:none;background:radial-gradient(ellipse,rgba(10,13,5,.55),rgba(10,13,5,.26) 52%,rgba(10,13,5,0) 74%)}
+      .bld .art{position:relative;z-index:2;display:block;width:100%;aspect-ratio:1/1}
+      .bld .art .spr{border-radius:0;transform:translateY(1.6%)}
       /* Worked ground for the resource buildings outside the walls —
          each one wears the soil it works: tilled rows for the
          grainfields, a mossy clearing for the grove, grey scree for
@@ -294,7 +305,7 @@
       .bld[data-key="quarry"]::before{background:radial-gradient(ellipse at 38% 40%,rgba(168,166,158,.40),rgba(140,138,130,0) 42%),radial-gradient(ellipse at 50% 45%,rgba(128,126,118,.48),rgba(110,108,100,.30) 52%,rgba(92,94,84,.14) 70%,rgba(92,94,84,0) 78%)}
       .bld[data-key="emberdeep"]::before{background:radial-gradient(ellipse at 50% 48%,rgba(255,110,40,.13),rgba(255,110,40,0) 46%),radial-gradient(ellipse at 50% 45%,rgba(52,46,40,.58),rgba(58,52,44,.36) 52%,rgba(66,62,50,.15) 70%,rgba(66,62,50,0) 78%)}
       .bld[data-key="tithemint"]::before{background:radial-gradient(ellipse at 50% 45%,rgba(168,158,128,.44),rgba(140,132,104,.28) 52%,rgba(104,104,74,.13) 70%,rgba(104,104,74,0) 78%)}
-      .bld.stronghold::before{width:138%;background:radial-gradient(ellipse at 50% 45%,rgba(146,138,120,.46),rgba(118,110,92,.30) 50%,rgba(88,90,66,.14) 70%,rgba(88,90,66,0) 78%)}
+      .bld.stronghold::before{width:138%;top:64%;background:radial-gradient(ellipse at 50% 45%,rgba(146,138,120,.46),rgba(118,110,92,.30) 50%,rgba(88,90,66,.14) 70%,rgba(88,90,66,0) 78%)}
       .bld.plot::before{background:radial-gradient(ellipse at 50% 45%,rgba(140,116,70,.34),rgba(112,94,56,.20) 52%,rgba(84,90,48,.10) 70%,rgba(84,90,48,0) 78%)}
       /* The nameplate is a small sign planted at the building's feet,
          not a pill floating over the grass: dark wood, a post, and
@@ -313,11 +324,29 @@
       /* ---------- map ---------- */
       .map-scroll { overflow:hidden; border: 2px solid var(--border); border-radius: 12px; background: #2f5d2a; }
       .terrain{position:relative;height:540px;background-image:var(--img-sheet-terrain);background-size:cover;background-position:center;overflow:hidden}
-      .terrain::before{content:"";position:absolute;inset:0;background:rgba(24,52,20,.28)}
+      /* One light over the whole kingdom: the same warm grade that
+         falls on the city, upper-left sun, edges falling to shade —
+         and a soft darkening wash so painted icons sit IN the land
+         instead of glowing on top of it. */
+      .terrain::before{content:"";position:absolute;inset:0;z-index:0;background:radial-gradient(120% 90% at 28% 0%,rgba(255,216,150,.14),rgba(255,216,150,0) 55%),radial-gradient(140% 120% at 50% 115%,rgba(6,12,4,.30),rgba(6,12,4,0) 55%),rgba(24,52,20,.22)}
+      .map-gridlines{position:absolute;inset:0;z-index:1;pointer-events:none}
+      .forest-zone{position:absolute;z-index:1;border:1.5px dashed rgba(74,222,128,.7);background:rgba(18,58,24,.34);border-radius:10px;pointer-events:none}
+      .forest-zone span{position:absolute;left:4px;top:3px;font-size:.55rem;font-weight:800;color:#bbf7d0;background:rgba(6,20,8,.75);padding:.1rem .35rem;border-radius:999px;white-space:nowrap}
+      .hive-label{position:absolute;z-index:1;transform:translate(-50%,-50%);font-size:.58rem;font-weight:800;color:#fde68a;background:rgba(30,20,4,.68);border:1px solid rgba(245,197,66,.45);padding:.1rem .4rem;border-radius:999px;pointer-events:none;white-space:nowrap}
+      .map-coords{display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap;margin-top:.45rem;font-size:.72rem;color:var(--dim)}
+      .map-coords b{color:var(--gold-light)}
       .map-grid { display:none; }
       .mtile{position:absolute;transform:translate(-50%,-50%);background:none;border:none;padding:0;width:86px;text-align:center;cursor:pointer;z-index:3;min-height:0}
-      .mtile .icon{display:block;width:64px;height:64px;margin:0 auto;filter:drop-shadow(0 4px 4px rgba(0,0,0,.4))}
-      .mtile .icon .spr{border-radius:0}
+      /* Ground contact: every map icon stands on a soft ellipse of
+         shade worn into the terrain — no hard square edge survives,
+         because the painted scene itself is feathered out at its rim
+         (radial mask) and graded to the kingdom's one light. */
+      .mtile::before{content:"";position:absolute;left:50%;top:64%;width:78px;height:20px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse,rgba(8,12,4,.5),rgba(8,12,4,.22) 55%,rgba(8,12,4,0) 72%);filter:blur(2px);z-index:0;pointer-events:none}
+      .mtile .icon{display:block;position:relative;z-index:1;width:64px;height:64px;margin:0 auto;filter:drop-shadow(0 4px 4px rgba(0,0,0,.4)) saturate(.94) brightness(.98)}
+      .mtile .icon .spr{border-radius:0;-webkit-mask-image:radial-gradient(ellipse 52% 52% at 50% 47%,#000 56%,rgba(0,0,0,.88) 74%,transparent 97%);mask-image:radial-gradient(ellipse 52% 52% at 50% 47%,#000 56%,rgba(0,0,0,.88) 74%,transparent 97%)}
+      .mtile .tag{position:relative;z-index:1}
+      .mtile.burning .icon{filter:drop-shadow(0 0 10px rgba(249,115,22,.95)) drop-shadow(0 4px 4px rgba(0,0,0,.4));animation:fxpulse 1.1s ease-in-out infinite}
+      .mtile.burning .tag{border-color:rgba(249,115,22,.9)}
       .mtile .tag{display:block;max-width:98px;margin:0 auto;background:rgba(6,11,29,.85);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:6px;font-size:.55rem;font-weight:700;line-height:1.15;padding:.1rem .25rem}
       .mtile .tag b{color:var(--gold-light);display:block;font-size:.57rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
       .mtile.shielded .icon{filter:drop-shadow(0 0 7px rgba(103,232,249,.95)) drop-shadow(0 4px 4px rgba(0,0,0,.4))}
@@ -326,6 +355,46 @@
       .map-nav { display: flex; gap: 0.4rem; align-items: center; flex-wrap: wrap; }
       .map-nav input { width: 4.2rem; background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; color: var(--text); padding: 0.3rem 0.4rem; }
 
+      /* ---------- locked game screens (city & map) ----------
+         The game screen never scrolls: the document is locked (body
+         overflow hidden, below) and on the City and Map tabs <main>
+         itself stops scrolling — the play surface fills the frame
+         exactly and every movement (pan, pinch, zoom) happens INSIDE
+         the city world or the kingdom terrain, never by moving the
+         page. Emberfall is portrait only, like the game it honours:
+         the manifest locks the installed app to portrait, and a
+         landscape phone gets a rotate veil instead of a landscape
+         layout. */
+      html { overflow: hidden; overscroll-behavior: none; }
+      main.game-screen { overflow: hidden; padding-bottom: 0.4rem; }
+      .city-screen { height: 100%; display: flex; flex-direction: column; }
+      .city-screen .city-frame { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+      .city-screen .city-viewport { flex: 1 1 auto; height: auto; min-height: 0; touch-action: none; }
+      .city-below { flex: 0 1 auto; max-height: 34%; overflow-y: auto; overscroll-behavior: contain; margin-top: 0.55rem; }
+      .city-below .panel:first-child { margin-top: 0; }
+      .map-screen { height: 100%; display: flex; flex-direction: column; }
+      .map-screen .map-scroll { flex: 1 1 auto; min-height: 0; margin-top: 0 !important; }
+      .map-screen .terrain { height: 100%; touch-action: none; }
+      /* Map chrome floats ON the terrain — no header panel, no
+         explainer eating map space. Slim translucent bars carry the
+         coordinate readout, zoom and travel tools. */
+      .map-topbar { position: absolute; left: 0.45rem; right: 0.45rem; top: 0.45rem; z-index: 20; display: flex; gap: 0.4rem; align-items: flex-start; pointer-events: none; }
+      .map-topbar > * { pointer-events: auto; }
+      .map-chip { background: rgba(6,11,29,.86); border: 1px solid rgba(245,197,66,.45); color: var(--text); border-radius: 8px; padding: 0.28rem 0.55rem; font-size: 0.72rem; font-weight: 700; box-shadow: 0 3px 10px rgba(0,0,0,.45); }
+      .map-chip b { color: var(--gold-light); }
+      .map-tools { margin-left: auto; display: flex; gap: 0.3rem; }
+      .map-tools button { width: 36px; height: 36px; min-height: 36px; border-radius: 50%; background: rgba(8,14,34,.88); border: 1px solid var(--border); color: var(--gold-light); font-size: 1rem; font-weight: 900; display: grid; place-items: center; box-shadow: 0 3px 10px rgba(0,0,0,.45); padding: 0; }
+      .map-bottombar { position: absolute; left: 0.45rem; right: 0.45rem; bottom: calc(0.45rem + env(safe-area-inset-bottom, 0px)); z-index: 20; display: flex; flex-direction: column; gap: 0.35rem; pointer-events: none; }
+      .map-bottombar > * { pointer-events: auto; }
+      .map-ctl { display: flex; gap: 0.35rem; align-items: center; flex-wrap: wrap; background: rgba(6,11,29,.86); border: 1px solid rgba(120,144,200,.4); border-radius: 10px; padding: 0.35rem 0.45rem; box-shadow: 0 3px 10px rgba(0,0,0,.45); }
+      .map-ctl input { width: 3.9rem; background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; color: var(--text); padding: 0.28rem 0.35rem; min-height: 2rem; }
+      .map-ctl select { min-height: 2rem; }
+      .map-ctl .btn-sm { min-height: 2rem; }
+      .rotate-veil { display: none; }
+      @media (orientation: landscape) and (max-height: 560px) and (pointer: coarse) {
+        .rotate-veil { display: flex; position: fixed; inset: 0; z-index: 2000; background: #060b1d; color: var(--gold-light); align-items: center; justify-content: center; text-align: center; padding: 2rem; font-weight: 800; font-size: 1.05rem; line-height: 1.5; }
+      }
+
       /* ---------- chat ---------- */
       .chat-box { max-height: 22rem; overflow-y: auto; display: flex; flex-direction: column; gap: 0.45rem; padding-right: 0.2rem; }
       .chat-msg { font-size: 0.88rem; }
@@ -333,6 +402,11 @@
       .chat-msg .when { color: var(--faint); font-size: 0.7rem; margin-left: 0.35rem; }
       .chat-form { display: flex; gap: 0.45rem; margin-top: 0.6rem; }
       .chat-form input { flex: 1; background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; color: var(--text); padding: 0.4rem 0.6rem; min-width: 0; }
+      /* Tappable coordinates: any X:Y a player or ally posts becomes a
+         gold chip that jumps the kingdom map straight to the spot. */
+      .coord-link { background: rgba(245,197,66,.14); border: 1px solid rgba(245,197,66,.6); color: var(--gold-light); border-radius: 6px; padding: 0 0.32rem; font-weight: 800; font-size: 0.82rem; cursor: pointer; min-height: 0; line-height: 1.5; }
+      .coord-link:active { background: rgba(245,197,66,.35); }
+      .reply-note { display: block; font-size: 0.68rem; color: var(--teal); font-weight: 700; }
       .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
       .seg button { background: var(--bg2); color: var(--dim); border: none; padding: 0.35rem 0.8rem; font-weight: 600; min-height: 2.25rem; }
       .seg button.active { background: var(--accent-deep); color: #fff7ed; }
@@ -436,6 +510,9 @@
 
     <div id="modal-root"></div>
     <div id="toast-root"></div>
+
+    <!-- Portrait only: Emberfall is never presented in landscape. -->
+    <div class="rotate-veil" aria-hidden="true"><p>🏰 Emberfall is played in portrait.<br/>Rotate your device to return to the Vale.</p></div>
 
     <noscript><p style="padding:1rem">Emberfall needs JavaScript to run the kingdom.</p></noscript>
 
@@ -589,7 +666,17 @@
       { id: 4, name: "Pale Court", tag: "PALE", leader: "The Pale Regent", note: "Quiet, patient, and always shielded. Nobody knows their real power." },
       { id: 5, name: "Deliriously Amused", tag: "DA", leader: "Captain Lark", note: "Here for a good time and a long time. Recruits anyone who shows up." }
     ];
-    var PLAYER_X = 487, PLAYER_Y = 512, WONDER_X = 500, WONDER_Y = 500;
+    // The original kingdom's dimensions: X 0-511, Y 0-1023 on a
+    // staggered grid, the Wonder dead centre at 256:512. Emberhold
+    // stands just west of the Heartspire Forest, in the Ember
+    // Covenant's hive — close enough to smell the forest, far enough
+    // out that its own shields still work.
+    var PLAYER_X = 218, PLAYER_Y = 512, WONDER_X = 256, WONDER_Y = 512;
+    // Alliance hives: one dense cluster per banner, the way alliances
+    // teleported in together and lived shoulder to shoulder.
+    var HIVES = { 1: [218, 512], 2: [392, 318], 3: [128, 742], 4: [356, 806], 5: [148, 196] };
+    function inWonderForest(x, y) { return Math.abs(x - WONDER_X) <= 20 && Math.abs(y - WONDER_Y) <= 50; }
+    function botShLvl(bot) { return clamp(3 + Math.floor(Math.log10(Math.max(1000, bot.power) / 1000) * 4.5), 1, 21); }
     var BOT_NAMES = [
       ["Vex Marlowe", "bully"], ["Kaelith", "grinder"], ["Brammok", "bully"],
       ["Ser Pounce", "casual"], ["Ysolde Vane", "diplomat"], ["Thren the Quiet", "farmer"],
@@ -604,14 +691,42 @@
     ];
     var LAIR_NAMES = ["Valebeast", "Cinder Whelp", "Shardback Horror", "Maw-touched Stalker", "Ember Revenant", "Gloam Serpent"];
     var CHAT_LINES = {
-      farmer: ["tiles are fat today, lvl 5 grain at {x},{y} if anyone needs", "shield's up, tea's on, nobody touch my grove", "just hit stronghold {n}. slow and steady", "anyone selling ironwood? the forge eats it"],
+      farmer: ["tiles are fat today, lvl 5 grain at {x}:{y} if anyone needs", "shield's up, tea's on, nobody touch my grove", "just hit stronghold {n}. slow and steady", "anyone selling ironwood? the forge eats it"],
       grinder: ["queue's never empty. that's the whole game", "research done, next one cooking. we climb", "helps sent, you're welcome", "power check: {p} and rising"],
       casual: ["logged in, everything's on fire, logging out", "wait we can hold the Heartspire?? since when", "forgot to shield again lol. if i get hit i get hit", "what does a cinder ram even eat"],
-      bully: ["scouted three cities before breakfast. two of them cried in chat", "{name} at {x},{y} is looking VERY unshielded", "kill event points don't earn themselves", "nice army. be a shame if it marched somewhere"],
+      bully: ["scouted three cities before breakfast. two of them cried in chat", "{name} at {tx}:{ty} is looking VERY unshielded", "kill event points don't earn themselves", "nice army. be a shame if it marched somewhere"],
       whale: ["bought the feast. yes, again. the animation is the best part", "new pack dropped and my power jumped {p}. worth it", "people say fake crowns can't buy happiness and they are wrong", "my march times are faster than your decision making"],
       diplomat: ["rally on the Heartspire at the next window — who's in?", "NAP talks with the Maw are… ongoing. be nice near their tiles", "welcome to every new hold in the Vale today. helps are on", "if you got hit, tell the alliance BEFORE you retaliate. we ride together"],
       inactive: ["anyone still play this?", "…"]
     };
+    // Alliance chat is the war room: coordination, scout intel with
+    // tappable coordinates, rally calls and helps — not kingdom noise.
+    var ALLY_LINES = [
+      "helps are up — hit the board if your queue's crawling",
+      "anyone got spare ironwood? the forge is eating mine alive",
+      "scouted {name} at {tx}:{ty} — looks soft, army's home. SH {n} at most",
+      "grain tile at {x}:{y} is fat and unguarded, grab it before SHD does",
+      "shield check, everyone. KE window tonight and the Maw are restless",
+      "my march is home in four — who's next on the Spire rotation?",
+      "if you get scouted, say it HERE first. we ride together or not at all",
+      "rally practice at the next window — bring T2s minimum, no farmers' sons",
+      "timers helped, gifts claimed. this banner eats well",
+      "{name} keeps farming {tx}:{ty} — that's OUR grove. noted for later",
+      "paycheck claimed, queues full, shield's honest. your turn",
+      "someone park a scout near {tx}:{ty} and keep eyes on it, yeah?"
+    ];
+    // Short back-and-forth replies bots fire within seconds of the
+    // player posting — chat that answers is chat that feels alive.
+    var REPLY_LINES = [
+      "o7 — heard. watching it now",
+      "real. this kingdom never sleeps",
+      "say less. marches out",
+      "^^ this. every word",
+      "on it — give me two minutes",
+      "lol the Vale provides. always",
+      "noted. coords saved, banner ready",
+      "wait, actually? checking the map now"
+    ];
 
     // -------------------------------------------------------------- helpers
     function g(r, k) { return r[k] || 0; }
@@ -791,8 +906,8 @@
       s.reports.unshift({ id: ++s.seq, kind: kind, title: title, body: body, at: now, read: false });
       if (s.reports.length > 60) s.reports.length = 60;
     }
-    function addChat(s, channel, author, text, now) {
-      s.chat.push({ id: ++s.seq, channel: channel, author: author, text: text, at: now });
+    function addChat(s, channel, author, text, now, replyTo) {
+      s.chat.push({ id: ++s.seq, channel: channel, author: author, text: text, at: now, replyTo: replyTo || null });
       if (s.chat.length > 120) s.chat.splice(0, s.chat.length - 120);
     }
     function allianceTag(id) {
@@ -803,20 +918,52 @@
       for (var i = 0; i < ALLIANCES.length; i++) if (ALLIANCES[i].id === id) return ALLIANCES[i];
       return null;
     }
+    // Fill a chat template's placeholders. {x}:{y} lands near the
+    // speaker; {tx}:{ty} is the TARGET's true coordinates — the
+    // numbers an ally would actually want you to tap.
+    function fillLine(tpl, bot, s, target) {
+      var others = s.bots.filter(function (b) { return b.id !== bot.id; });
+      var t = target || (others.length ? pick(others) : bot);
+      return tpl.replace(/\{x\}/g, String(clamp(bot.x + ri(-6, 6), 0, 511)))
+        .replace(/\{y\}/g, String(clamp(bot.y + ri(-12, 12), 0, 1023)))
+        .replace(/\{tx\}/g, String(t.x)).replace(/\{ty\}/g, String(t.y))
+        .replace(/\{name\}/g, t.name)
+        .replace(/\{p\}/g, fmt(bot.power))
+        .replace(/\{n\}/g, String(ri(3, 9)));
+    }
+    // A bot speaks: its own banner-mates' coordination lands in
+    // alliance chat (when the player flies that banner and can hear
+    // it); everything else goes to the kingdom firehose.
+    function botSay(s, bot, text, now, forceCh) {
+      var ch = forceCh || ((s.playerAllianceId && bot.allianceId === s.playerAllianceId && Math.random() < 0.4) ? "alliance" : "kingdom");
+      addChat(s, ch, bot.name, text, now);
+    }
+    // Render chat text with every X:Y (or X,Y) turned into a tappable
+    // gold coordinate chip that jumps the map to the spot. The
+    // original game made you punch coordinates into Search by hand;
+    // Emberfall keeps the typed Search AND makes the callouts tap.
+    function renderChatText(text) {
+      return esc(text).replace(/(\d{1,3})\s*[:;,]\s*(\d{1,4})/g, function (m, xs, ys) {
+        var x = Number(xs), y = Number(ys);
+        if (x > 511 || y > 1023) return m;
+        return '<button class="coord-link" data-act="coord-goto" data-x="' + x + '" data-y="' + y + '" aria-label="Jump to ' + x + ':' + y + ' on the kingdom map">\u{1F4CD}' + x + ':' + y + '</button>';
+      });
+    }
 
     // ---------------------------------------------------------------- seed
     function seedState(now) {
       var rnd = mulberry32(20261213);
       var bots = BOT_NAMES.map(function (pair, i) {
+        var hiveC = HIVES[(i % 5) + 1] || HIVES[1];
         var angle = rnd() * Math.PI * 2;
-        var dist = 14 + rnd() * 95;
+        var dist = 2 + rnd() * rnd() * 13;
         var personality = pair[1];
         var whale = personality === "whale";
         var base = whale ? 900000 : personality === "inactive" ? 40000 : 60000 + rnd() * 320000;
         return {
           id: i + 1, name: pair[0], personality: personality, god: ["neoktis","aurelith","veykar","nyssara","brakkion","thalmera"][i % 6],
-          x: clamp(Math.round(WONDER_X + Math.cos(angle) * dist), 2, 998),
-          y: clamp(Math.round(WONDER_Y + Math.sin(angle) * dist), 2, 998),
+          x: clamp(Math.round(hiveC[0] + Math.cos(angle) * dist), 2, 509),
+          y: clamp(Math.round(hiveC[1] + Math.sin(angle) * dist * 2), 2, 1021),
           power: Math.round(base),
           army: Math.round(base * (0.5 + rnd() * 0.5) * 6),
           allianceId: (i % 5) + 1,
@@ -826,22 +973,27 @@
         };
       });
       var tiles = [], tid = 1, i;
-      for (i = 0; i < 42; i++) {
-        var a1 = rnd() * Math.PI * 2, d1 = 6 + rnd() * 110;
-        tiles.push({ id: tid++, kind: "resource", resType: RES_KEYS[i % RES_KEYS.length], level: 1 + Math.floor(rnd() * 6),
-          x: clamp(Math.round(WONDER_X + Math.cos(a1) * d1), 2, 998), y: clamp(Math.round(WONDER_Y + Math.sin(a1) * d1), 2, 998), name: "", power: 0 });
+      for (i = 0; i < 64; i++) {
+        var a1 = rnd() * Math.PI * 2, d1 = 8 + Math.pow(rnd(), 0.7) * 190;
+        var tx1 = clamp(Math.round(WONDER_X + Math.cos(a1) * d1), 2, 509);
+        var ty1 = clamp(Math.round(WONDER_Y + Math.sin(a1) * d1 * 2), 2, 1021);
+        // Resource levels 1-6, richer toward the Wonder — the centre
+        // of the kingdom is worth fighting over.
+        var nd1 = Math.min(1, Math.sqrt(Math.pow((tx1 - WONDER_X) / 256, 2) + Math.pow((ty1 - WONDER_Y) / 512, 2)) * 1.9);
+        tiles.push({ id: tid++, kind: "resource", resType: RES_KEYS[i % RES_KEYS.length], level: clamp(Math.round((1 - nd1) * 5 + rnd() * 1.6), 1, 6),
+          x: tx1, y: ty1, name: "", power: 0 });
       }
-      for (i = 0; i < 16; i++) {
-        var a2 = rnd() * Math.PI * 2, d2 = 8 + rnd() * 100, lvl = 1 + Math.floor(rnd() * 8);
+      for (i = 0; i < 20; i++) {
+        var a2 = rnd() * Math.PI * 2, d2 = 8 + Math.pow(rnd(), 0.8) * 165, lvl = 1 + Math.floor(rnd() * 8);
         tiles.push({ id: tid++, kind: "lair", resType: "lair", level: lvl,
-          x: clamp(Math.round(WONDER_X + Math.cos(a2) * d2), 2, 998), y: clamp(Math.round(WONDER_Y + Math.sin(a2) * d2), 2, 998),
+          x: clamp(Math.round(WONDER_X + Math.cos(a2) * d2), 2, 509), y: clamp(Math.round(WONDER_Y + Math.sin(a2) * d2 * 2), 2, 1021),
           name: LAIR_NAMES[i % LAIR_NAMES.length], power: Math.round(lvl * lvl * 260 + lvl * 300) });
       }
       for (i = 0; i < 6; i++) {
         var a3 = rnd() * Math.PI * 2, d3 = 10 + rnd() * 70, tlvl = 2 + i;
         var trialGod = GODS[i % GODS.length];
         tiles.push({ id: tid++, kind: "trial", resType: "trial", level: tlvl, godId: trialGod.id,
-          x: clamp(Math.round(WONDER_X + Math.cos(a3) * d3), 2, 998), y: clamp(Math.round(WONDER_Y + Math.sin(a3) * d3), 2, 998),
+          x: clamp(Math.round(WONDER_X + Math.cos(a3) * d3), 2, 509), y: clamp(Math.round(WONDER_Y + Math.sin(a3) * d3 * 2), 2, 1021),
           name: "Trial of " + trialGod.name, power: Math.round(tlvl * tlvl * 420 + tlvl * 500) });
       }
       tiles.push({ id: tid++, kind: "resource", resType: "grain", level: 3, x: PLAYER_X + 3, y: PLAYER_Y + 3, name: "", power: 0 });
@@ -850,7 +1002,7 @@
       var neighbour = bots[24];
       if (neighbour) { neighbour.x = PLAYER_X + 4; neighbour.y = PLAYER_Y - 3; }
       return {
-        v: 4, startedAt: now, lastTickAt: now, seq: 100,
+        v: 5, startedAt: now, lastTickAt: now, seq: 100,
         resources: { grain: 12000, timber: 12000, stone: 8000, ore: 6000, silver: 3000 },
         gold: 500, crowns: 8, vipPoints: 0,
         buildings: { stronghold: 1, grainfields: 1, shardwood: 1, quarry: 0, emberdeep: 0, tithemint: 0, barracks: 1, hospital: 0, academy: 0, shardwall: 0, emberhall: 0, embassy: 0, marketplace: 0, watchtower: 0, storehouse: 0, trapforge: 0, shrine: 0 },
@@ -869,7 +1021,7 @@
         chat: [
           { id: 1, channel: "kingdom", author: "Captain Lark", text: "welcome to the Vale, new Emberhold. DA is recruiting if you want a home", at: now - 42 * 60000 },
           { id: 2, channel: "kingdom", author: "Madame Cinders", text: "that Whale's Feast pack is actually worth it this rotation. don't @ me", at: now - 31 * 60000 },
-          { id: 3, channel: "kingdom", author: "Vex Marlowe", text: "whoever's farming my tiles at 512,441 — enjoy them while they last", at: now - 18 * 60000 },
+          { id: 3, channel: "kingdom", author: "Vex Marlowe", text: "whoever's farming my tiles at 224:498 — enjoy them while they last", at: now - 18 * 60000 },
           { id: 4, channel: "kingdom", author: "Commander Sella", text: "SHD rally on the Heartspire at the next window. helps on, shields down", at: now - 9 * 60000 },
           { id: 5, channel: "kingdom", author: "lil shardling", text: "i just got zeroed in my sleep AMA", at: now - 4 * 60000 }
         ],
@@ -880,14 +1032,18 @@
         shopDay: dayKey(now), bought: {}, stipendDay: "", kePoints: 0, keClaimed: [],
         speedups: 2, chests: 1,
         stats: { battlesWon: 0, monstersSlain: 0, packsBought: 0, kills: 0, gathers: 0, trials: 0 },
-        wonderHolder: 2, wonderNextAt: now + 30 * 60000
+        wonderHolder: 2, wonderNextAt: now + 30 * 60000,
+        nextKingdomChatAt: now + 16000, nextAllianceChatAt: now + 8000, warEventAt: now + 65000, pendingReplyAt: 0, replyChannel: "kingdom"
       };
     }
 
     // ------------------------------------------------------- world engine
     function marchSeconds(s, x, y) {
       var dist = Math.abs(x - PLAYER_X) + Math.abs(y - PLAYER_Y);
-      var base = (8 + dist * 2.2) * (1 - g(s.research, "swiftmarch") * 0.05) * (s.patronGod === "veykar" ? 0.85 : 1);
+      // The Forest rule: hosts marching into the Heartspire woods are
+      // slowed half again — the trees themselves fight for the Spire.
+      var forestSlow = inWonderForest(x, y) ? 1.5 : 1;
+      var base = (8 + dist * 2.2) * (1 - g(s.research, "swiftmarch") * 0.05) * (s.patronGod === "veykar" ? 0.85 : 1) * forestSlow;
       return Math.round(clamp(base, 8, 180));
     }
     function applyLosses(s, troops, lossFrac) {
@@ -904,9 +1060,9 @@
     }
     function respawnTile(s, tile) {
       var angle = Math.random() * Math.PI * 2;
-      var dist = 6 + Math.random() * 110;
-      tile.x = clamp(Math.round(WONDER_X + Math.cos(angle) * dist), 2, 998);
-      tile.y = clamp(Math.round(WONDER_Y + Math.sin(angle) * dist), 2, 998);
+      var dist = 6 + Math.pow(Math.random(), 0.7) * 190;
+      tile.x = clamp(Math.round(WONDER_X + Math.cos(angle) * dist), 2, 509);
+      tile.y = clamp(Math.round(WONDER_Y + Math.sin(angle) * dist * 2), 2, 1021);
       if (tile.kind === "lair") {
         tile.level = clamp(tile.level + ri(-1, 2), 1, 10);
         tile.name = pick(LAIR_NAMES);
@@ -915,7 +1071,8 @@
         tile.level = clamp(tile.level + ri(0, 1), 2, 10);
         tile.power = Math.round(tile.level * tile.level * 420 + tile.level * 500);
       } else {
-        tile.level = ri(1, 6);
+        var ndR = Math.min(1, Math.sqrt(Math.pow((tile.x - WONDER_X) / 256, 2) + Math.pow((tile.y - WONDER_Y) / 512, 2)) * 1.9);
+        tile.level = clamp(Math.round((1 - ndR) * 5 + Math.random() * 1.6), 1, 6);
         tile.resType = pick(RES_KEYS);
       }
     }
@@ -963,8 +1120,8 @@
           if (now >= r.pauseUntil) {
             var ang = Math.random() * Math.PI * 2, dist = 1.5 + Math.random() * 3.6;
             r.fx = r.x; r.fy = r.y;
-            r.tx = clamp(r.hx + Math.cos(ang) * dist, 2, 998);
-            r.ty = clamp(r.hy + Math.sin(ang) * dist, 2, 998);
+            r.tx = clamp(r.hx + Math.cos(ang) * dist, 2, 509);
+            r.ty = clamp(r.hy + Math.sin(ang) * dist, 2, 1021);
             var d = Math.sqrt((r.tx - r.fx) * (r.tx - r.fx) + (r.ty - r.fy) * (r.ty - r.fy));
             r.legStart = now; r.legDur = Math.max(2400, d / 0.5 * 1000); // ≈ half a tile per second
             r.mode = "walk";
@@ -1032,6 +1189,13 @@
             if (r && r.mode !== "gone" && r.mode !== "engaged") {
               slayRoamer(s, r, now);
               if (Math.random() < 0.5) addChat(s, "kingdom", bm.owner, "slew the " + r.name + " (Lv " + r.level + ") out at " + bm.tx + ":" + bm.ty + ". the Vale provides", now);
+            }
+          }
+          if (bm.kind === "attack") {
+            var tb = null; s.bots.forEach(function (b) { if (b.x === bm.tx && b.y === bm.ty) tb = b; });
+            if (tb && Math.random() < 0.65) {
+              tb.burningUntil = now + 10 * 60000;
+              if (Math.random() < 0.3) addChat(s, "kingdom", tb.name, "my city's BURNING at " + tb.x + ":" + tb.y + " and " + bm.owner + " just walked away whistling. remember this, Vale", now);
             }
           }
           bm.phase = "return"; bm.startedAt = now; bm.endsAt = now + bm.dur;
@@ -1130,6 +1294,10 @@
         m.survivors = m.troops;
         if (bot) {
           addReport(s, "scout", "Scout report: " + bot.name, bot.name + " [" + allianceTag(bot.allianceId) + "] at " + bot.x + ":" + bot.y + ". Power ≈ " + fmt(bot.power) + ". Army might ≈ " + fmt(bot.army) + ". " + (bot.shielded ? "A peace shield is UP — an attack would bounce off." : "No shield. Their host is home.") + " Temperament: " + bot.personality + ".", now);
+          if (s.playerAllianceId && Math.random() < 0.5) {
+            var matesS = s.bots.filter(function (b) { return b.allianceId === s.playerAllianceId; });
+            if (matesS.length) addChat(s, "alliance", pick(matesS).name, "scout's back: " + bot.name + " at " + bot.x + ":" + bot.y + " — SH " + botShLvl(bot) + ", " + (bot.shielded ? "shield UP, don't bother" : "NO shield, ~" + fmtK(bot.army) + " might home. say the word"), now);
+          }
         }
         return;
       }
@@ -1158,7 +1326,7 @@
       bot = botById(s, m.targetBotId);
       m.survivors = m.troops;
       if (!bot) return;
-      if (bot.shielded) {
+      if (bot.shielded && !inWonderForest(bot.x, bot.y)) {
         addReport(s, "battle", bot.name + " was shielded", "Your host reached " + bot.name + " at " + bot.x + ":" + bot.y + " and found a peace shield up. No battle, no losses — the march is returning.", now);
         return;
       }
@@ -1171,6 +1339,13 @@
         bot.power = Math.max(4000, bot.power - Math.round(enemyLost / 6));
         bot.grudge += 2;
         if ((bot.personality === "bully" || bot.grudge >= 3) && !bot.retaliateAt) bot.retaliateAt = now + ri(3, 14) * 60000;
+        bot.burningUntil = now + 10 * 60000;
+        if (inWonderForest(bot.x, bot.y)) {
+          // Defeated in the Forest, a city is spat out at random —
+          // the oldest rule of the Wonder woods.
+          bot.x = ri(15, 495); bot.y = ri(30, 995);
+          addChat(s, "kingdom", bot.name, "the forest just spat my whole city out — woke up at " + bot.x + ":" + bot.y + " with the walls still smoking. this kingdom is cursed and I love it", now);
+        }
         var kills = Math.round(enemyLost / 10);
         s.stats.kills += kills; s.stats.battlesWon += 1; s.kePoints += kills;
         var lootEach = ri(1500, 4500), silverLoot = ri(800, 2600);
@@ -1180,6 +1355,7 @@
         if (bot.grudge >= 3 && Math.random() < 0.6) {
           addChat(s, "kingdom", bot.name, "whoever just hit my city — I know where you live. " + PLAYER_X + ":" + PLAYER_Y + ". see you soon", now);
         }
+        if (Math.random() < 0.45) startWarEvent(s, bot, now);
       } else {
         var res6 = applyLosses(s, m.troops, clamp(0.45 * (atkBP / Math.max(defBP2, 1)) + 0.2, 0.25, 0.7));
         m.survivors = res6.survivors;
@@ -1226,16 +1402,7 @@
     function botAct(s, bot, now) {
       bot.lastActiveAt = now;
       var roll = Math.random();
-      function say(tpl) {
-        var others = s.bots.filter(function (b) { return b.id !== bot.id; });
-        var text = tpl
-          .replace("{x}", String(bot.x + ri(-6, 6)))
-          .replace("{y}", String(bot.y + ri(-6, 6)))
-          .replace("{n}", String(ri(3, 9)))
-          .replace("{p}", fmt(bot.power))
-          .replace("{name}", pick(others).name);
-        addChat(s, "kingdom", bot.name, text, now);
-      }
+      function say(tpl) { botSay(s, bot, fillLine(tpl, bot, s), now); }
       if (bot.personality === "whale" && roll < 0.16) {
         var jump = Math.round(bot.power * (0.03 + Math.random() * 0.04));
         bot.power += jump; bot.army += jump * 3;
@@ -1254,8 +1421,70 @@
         return;
       }
       if (roll < 0.34) say(pick(CHAT_LINES[bot.personality] || CHAT_LINES.grinder));
-      if (bot.personality === "farmer") bot.shielded = Math.random() < 0.85;
+      // The Forest rule: no peace shield holds inside the Heartspire
+      // woods — a farmer who ports in there is fair game.
+      if (inWonderForest(bot.x, bot.y)) bot.shielded = false;
+      else if (bot.personality === "farmer") bot.shielded = Math.random() < 0.85;
       else if (bot.personality === "casual") bot.shielded = Math.random() < 0.3;
+    }
+
+    // -------------------------------------------- the living chat
+    // Chat runs on its own clocks, decoupled from bot growth: the
+    // kingdom firehose mutters every ~35-80s, alliance chat — the war
+    // room — answers every ~20-45s while you fly a banner, a bot
+    // replies to YOUR post within seconds, and every few minutes a
+    // war event erupts: a city left open and burning, with tappable
+    // coordinates called out in kingdom AND alliance chat.
+    function tickChat(s, now) {
+      if (typeof s.nextKingdomChatAt !== "number" || !s.nextKingdomChatAt) s.nextKingdomChatAt = now + ri(18, 40) * 1000;
+      if (typeof s.nextAllianceChatAt !== "number" || !s.nextAllianceChatAt) s.nextAllianceChatAt = now + ri(9, 18) * 1000;
+      if (typeof s.warEventAt !== "number" || !s.warEventAt) s.warEventAt = now + ri(60, 120) * 1000;
+      var guard = 0;
+      while (s.nextKingdomChatAt <= now && guard++ < 8) {
+        var kb = pick(s.bots.filter(function (b) { return b.personality !== "inactive" || Math.random() < 0.1; }));
+        if (kb) {
+          var chatBefore = s.chat.length;
+          botAct(s, kb, s.nextKingdomChatAt);
+          if (s.chat.length === chatBefore) botSay(s, kb, fillLine(pick(CHAT_LINES[kb.personality] || CHAT_LINES.grinder), kb, s), s.nextKingdomChatAt);
+        }
+        s.nextKingdomChatAt += ri(35, 80) * 1000;
+      }
+      guard = 0;
+      while (s.playerAllianceId && s.nextAllianceChatAt <= now && guard++ < 8) {
+        var mates = s.bots.filter(function (b) { return b.allianceId === s.playerAllianceId; });
+        if (mates.length) { var mb = pick(mates); botSay(s, mb, fillLine(pick(ALLY_LINES), mb, s), s.nextAllianceChatAt, "alliance"); }
+        s.nextAllianceChatAt += ri(20, 45) * 1000;
+      }
+      if (!s.playerAllianceId) s.nextAllianceChatAt = now + ri(9, 18) * 1000;
+      if (s.pendingReplyAt && now >= s.pendingReplyAt) {
+        s.pendingReplyAt = 0;
+        var ch = s.replyChannel || "kingdom";
+        var pool = (ch === "alliance" && s.playerAllianceId) ? s.bots.filter(function (b) { return b.allianceId === s.playerAllianceId; }) : s.bots;
+        if (pool.length) addChat(s, ch, pick(pool).name, pick(REPLY_LINES), now, "You (Emberhold)");
+      }
+      if (now >= s.warEventAt) startWarEvent(s, null, now);
+    }
+    function startWarEvent(s, targetBot, now) {
+      s.warEventAt = now + ri(150, 360) * 1000;
+      var enemies = s.bots.filter(function (b) { return b.personality !== "inactive"; });
+      if (!enemies.length) return;
+      var target = targetBot || pick(enemies);
+      var attackers = s.bots.filter(function (b) { return b.id !== target.id && b.allianceId !== target.allianceId; });
+      if (!attackers.length) return;
+      var atk = pick(attackers);
+      target.burningUntil = now + 10 * 60000;
+      target.shielded = false;
+      addChat(s, "kingdom", atk.name, "\u{2694}\u{FE0F} " + target.name + " at " + target.x + ":" + target.y + " is UNshielded and burning — free hits, Vale. war's on", now);
+      if (Math.random() < 0.7) addChat(s, "kingdom", target.name, "whoever's marching on " + target.x + ":" + target.y + " — that's ME. turn around or burn with me", now + 1000);
+      if (s.playerAllianceId) {
+        var mates = s.bots.filter(function (b) { return b.allianceId === s.playerAllianceId && b.id !== target.id; });
+        if (mates.length) {
+          var mate = pick(mates);
+          addChat(s, "alliance", mate.name, "\u{2694}\u{FE0F} WAR: " + target.name + " [" + allianceTag(target.allianceId) + "] is open at " + target.x + ":" + target.y + " — SH " + botShLvl(target) + ", ~" + fmtK(target.army) + " might home. rally up, helps on", now + 500);
+          if (mates.length > 1 && Math.random() < 0.75) addChat(s, "alliance", pick(mates).name, "on it — host's ready when the rally opens. we hit " + target.x + ":" + target.y + " together, nobody solos a hive", now + 1500);
+        }
+      }
+      if (Math.random() < 0.5) spawnBotMarch(s, now, false);
     }
 
     function tick(s, now) {
@@ -1308,10 +1537,11 @@
       });
       tickRoamers(s, now);
       tickBotMarches(s, now);
+      tickChat(s, now);
       s.bots.forEach(function (bot) { if (bot.retaliateAt && bot.retaliateAt <= now) resolveRetaliation(s, bot, now); });
       if (elapsedMin >= 1) {
         s.bots.forEach(function (bot) { botGrow(bot, elapsedMin); });
-        var actions = Math.min(12, Math.max(1, Math.round(elapsedMin * 0.9)));
+        var actions = Math.min(8, Math.max(1, Math.round(elapsedMin * 0.45)));
         for (var i = 0; i < actions; i++) {
           var active = s.bots.filter(function (b) { return b.personality !== "inactive" || Math.random() < 0.08; });
           botAct(s, pick(active), now - ri(0, Math.max(1, Math.floor(elapsedMin))) * 60000);
@@ -1376,9 +1606,10 @@
         var mrnd = mulberry32(777);
         for (var ti = 0; ti < 6; ti++) {
           var ta = mrnd() * Math.PI * 2, td = 10 + mrnd() * 70, tlv = 2 + ti, tg = GODS[ti % GODS.length];
-          parsed.tiles.push({ id: ++maxId, kind: "trial", resType: "trial", level: tlv, godId: tg.id, x: clamp(Math.round(WONDER_X + Math.cos(ta) * td), 2, 998), y: clamp(Math.round(WONDER_Y + Math.sin(ta) * td), 2, 998), name: "Trial of " + tg.name, power: Math.round(tlv * tlv * 420 + tlv * 500) });
+          parsed.tiles.push({ id: ++maxId, kind: "trial", resType: "trial", level: tlv, godId: tg.id, x: clamp(Math.round(WONDER_X + Math.cos(ta) * td), 2, 509), y: clamp(Math.round(WONDER_Y + Math.sin(ta) * td * 2), 2, 1021), name: "Trial of " + tg.name, power: Math.round(tlv * tlv * 420 + tlv * 500) });
         }
       }
+      var origV = parsed.v || 0;
       // --- v4 migration: roaming beasts + simulated war traffic ---
       // Purely additive: every existing field is preserved as-is; the
       // roamers are seeded from the lairs already in the save and the
@@ -1390,6 +1621,26 @@
         if (typeof m.startedAt !== "number") m.startedAt = m.endsAt - (m.durMs || 1000);
       });
       parsed.v = 4;
+      // --- v5 migration: the kingdom reshapes to the original's
+      // 512 x 1024. Every coordinate in the save is rescaled in place
+      // (x * 0.512, y * 1.024) — the world keeps its shape and every
+      // hold keeps its neighbours; nothing is wiped. Chat clocks are
+      // added with safe defaults.
+      if (origV < 5) {
+        var mx5 = function (x) { return clamp(Math.round(x * 0.512), 1, 510); };
+        var my5 = function (y) { return clamp(Math.round(y * 1.024), 1, 1022); };
+        parsed.bots.forEach(function (b) { b.x = mx5(b.x); b.y = my5(b.y); });
+        parsed.tiles.forEach(function (t) { t.x = mx5(t.x); t.y = my5(t.y); });
+        (parsed.roamers || []).forEach(function (r) { ["x", "fx", "tx", "hx"].forEach(function (k) { if (typeof r[k] === "number") r[k] = mx5(r[k]); }); ["y", "fy", "ty", "hy"].forEach(function (k) { if (typeof r[k] === "number") r[k] = my5(r[k]); }); });
+        (parsed.marches || []).forEach(function (m) { m.x = mx5(m.x); m.y = my5(m.y); });
+        (parsed.botMarches || []).forEach(function (m) { m.fx = mx5(m.fx); m.tx = mx5(m.tx); m.fy = my5(m.fy); m.ty = my5(m.ty); });
+        (parsed.bookmarks || []).forEach(function (bm) { bm.x = mx5(bm.x); bm.y = my5(bm.y); });
+      }
+      parsed.v = 5;
+      if (typeof parsed.nextKingdomChatAt !== "number") parsed.nextKingdomChatAt = 0;
+      if (typeof parsed.nextAllianceChatAt !== "number") parsed.nextAllianceChatAt = 0;
+      if (typeof parsed.warEventAt !== "number") parsed.warEventAt = 0;
+      if (typeof parsed.pendingReplyAt !== "number") parsed.pendingReplyAt = 0;
       if (typeof parsed.lastTickAt !== "number" || !isFinite(parsed.lastTickAt)) parsed.lastTickAt = Date.now();
       if (typeof parsed.seq !== "number" || !isFinite(parsed.seq)) parsed.seq = 100;
       return parsed;
@@ -1737,7 +1988,12 @@
       text = (text || "").trim().slice(0, 240);
       if (!text) throw new Error("Write something first.");
       if (channel === "alliance" && !S.playerAllianceId) throw new Error("Join an alliance to use alliance chat.");
-      addChat(S, channel, "You (Emberhold)", text, Date.now());
+      var nowP = Date.now();
+      addChat(S, channel, "You (Emberhold)", text, nowP);
+      // Someone always answers: alliance chat within ~4-10 seconds,
+      // the kingdom firehose within ~8-20.
+      S.pendingReplyAt = nowP + (channel === "alliance" ? ri(4, 10) : ri(8, 20)) * 1000;
+      S.replyChannel = channel;
       return "Sent.";
     }
 
@@ -1749,7 +2005,9 @@
       installDismissed: false,
       cityZoom: 1,
       cityFocus: null,
+      mapZoom: 1,
       suppressCityClick: false,
+      suppressMapClick: false,
       heroMarch: true,
       mailTab: "all",
       questTab: "daily"
@@ -1851,8 +2109,8 @@
       }
       var strip = document.getElementById("chat-strip");
       if(strip){
-        var last = S.chat.filter(function(m){return m.channel==="kingdom";}).slice(-1)[0];
-        strip.innerHTML = last ? '<b>[Kingdom] '+esc(last.author)+':</b><span>'+esc(last.text)+'</span><button class="btn-stone btn-sm" data-act="goto-inbox" style="margin-left:auto">Chat</button>' : '<b>[Kingdom]</b><span>The Vale is quiet…</span>';
+        var last = S.chat.slice(-1)[0];
+        strip.innerHTML = last ? '<b>['+(last.channel==="alliance"?"Alliance":"Kingdom")+'] '+esc(last.author)+':</b><span>'+renderChatText(last.text)+'</span><button class="btn-stone btn-sm" data-act="goto-inbox" style="margin-left:auto">Chat</button>' : '<b>[Kingdom]</b><span>The Vale is quiet…</span>';
       }
       var unread = S.reports.filter(function (r) { return !r.read; }).length;
       document.getElementById("tabbar").innerHTML = TABS.map(function (t) {
@@ -1886,13 +2144,19 @@
     // Hospice on its own row, ~40px to the Shardwall on the row above
     // and ~70px down to the Shrine — the centre green is sized for the
     // crown form, with room to spare at every tier.
+    // Positions are the ground-contact point (bottom-centre of the
+    // sprite) in % of the painted ground. Every seat was audited
+    // against city-ground.jpg itself: each one lands at the centre of
+    // a real painted plot — never on a path crossing, never on the
+    // wall. (The old y=85 row sat ON the front wall; the old Academy
+    // seat straddled the west wall; the Embassy sat on a crossing.)
     var CITY_LAYOUT = {
-      watchtower:{x:24,y:18,cls:"small"}, shardwall:{x:67.5,y:18},
-      stronghold:{x:50,y:35,cls:"stronghold"}, barracks:{x:20,y:36}, hospital:{x:81,y:36},
-      embassy:{x:31,y:53}, marketplace:{x:67,y:53}, shrine:{x:50,y:57,cls:"small"},
-      academy:{x:20,y:71}, emberhall:{x:80,y:71},
-      storehouse:{x:41,y:85}, trapforge:{x:61,y:85},
-      grainfields:{x:9,y:98}, shardwood:{x:27.5,y:98}, quarry:{x:52,y:98}, emberdeep:{x:72.5,y:98}, tithemint:{x:90,y:98}
+      watchtower:{x:25,y:21,cls:"small"}, shardwall:{x:64,y:20},
+      stronghold:{x:50,y:33,cls:"stronghold"}, barracks:{x:17,y:34}, hospital:{x:84,y:33},
+      embassy:{x:36,y:47}, marketplace:{x:71,y:46}, shrine:{x:45,y:58,cls:"small"},
+      academy:{x:28,y:58}, emberhall:{x:74,y:70},
+      storehouse:{x:38,y:71}, trapforge:{x:62,y:71},
+      grainfields:{x:10,y:97}, shardwood:{x:28,y:97}, quarry:{x:50,y:97}, emberdeep:{x:72,y:97}, tithemint:{x:89,y:97}
     };
     // Compact plate names — abbreviated, never clipped mid-word.
     var CITY_SHORT = { stronghold: "Emberhold", barracks: "Barracks", hospital: "Hospice", academy: "Academy", emberhall: "Ember Hall", embassy: "Embassy", marketplace: "Market", watchtower: "Watchtower", shardwall: "Shardwall", storehouse: "Storehouse", trapforge: "Forge", grainfields: "Grainfields", shardwood: "Shardwood", quarry: "Quarry", emberdeep: "Emberdeep", tithemint: "Tithe Mint", shrine: "Shrine" };
@@ -1971,7 +2235,7 @@
       // screen that pans and zooms in its viewport (GoW city view). ---
       var z = ui.cityZoom || 1;
       var worldW = Math.round(1150 * z), worldH = Math.round(800 * z);
-      html += '<div class="city-frame">';
+      html += '<div class="city-screen"><div class="city-frame">';
       html += '<div class="city-viewport" id="city-viewport"><div class="city-world" style="width:' + worldW + 'px;height:' + worldH + 'px" role="group" aria-label="Emberhold city — drag to look around, tap a building to open it">';
       // Depth: far horizon behind everything, then the buildings,
       // each seated on its own worked patch of ground.
@@ -2006,6 +2270,9 @@
       html += '<div class="city-tools"><button data-act="city-zoom" data-d="in" aria-label="Zoom the city in">+</button><button data-act="city-zoom" data-d="out" aria-label="Zoom the city out">−</button><button data-act="city-zoom" data-d="home" aria-label="Centre on Emberhold">⌂</button></div>';
       html += '</div>';
       html += '<div class="city-legend"><span class="res-chip power">🏰 Emberhold Lv '+g(S.buildings,"stronghold")+' / 21</span><span class="res-chip">⚔️ '+fmt(troopCount(S.troops))+' troops home</span>'+(S.wounded>0?'<span class="res-chip">🏥 '+fmt(S.wounded)+' wounded</span>':"")+'<span class="res-chip gold">VIP '+vipLevel(S)+'</span><span class="res-chip">🪤 Traps '+fmt(((S.traps&&S.traps.flamepot)||0)+((S.traps&&S.traps.shardspike)||0)+((S.traps&&S.traps.cindermine)||0))+'</span></div>';
+      // Everything below the city lives in its own subordinate strip:
+      // the screen itself never scrolls, the city always fills it.
+      html += '<div class="city-below">';
 
       if (!window.matchMedia("(display-mode: standalone)").matches && !window.navigator.standalone && !ui.installDismissed) {
         html += '<section class="panel quest"><h2>Put Emberfall on your Home Screen</h2>' +
@@ -2076,6 +2343,7 @@
         "<p class='small' style='margin-top:0'>" + (S.shieldUntil && S.shieldUntil > now ? "Shield up for <strong>" + countdown(S.shieldUntil, now) + "</strong>. Scouting or attacking drops it." : "No shield up. Bullies and grudges can reach you.") + "</p>" +
         '<div class="row wrap"><button class="btn-stone" data-act="shield" data-hours="8">8h shield — 150 Gold</button><button class="btn-stone" data-act="shield" data-hours="24">24h shield — 350 Gold</button></div>' +
         '<p class="dim small">Storage cap: ' + fmt(storageCap(S)) + " per resource (Storehouse helps). Speedups: " + S.speedups + " · Ember Chests: " + S.chests + ' <button class="btn-stone btn-sm" data-act="open-chest" ' + (S.chests <= 0 ? "disabled" : "") + ">Open a chest</button></p></section>";
+      html += '</div></div>';
       return html;
     }
     function nextQuest() {
@@ -2086,14 +2354,14 @@
         {done:function(){return troopCount(S.troops)>=300;}, text:"Train troops until you hold 300+ at home. Try 50 Emberguard from the Barracks panel.", tab:"city"},
         {done:function(){var t=0; for(var k in S.research) t+=S.research[k]; return t>=1;}, text:"Start your first research in the Academy — Efficient Harvest is the classic opener.", tab:"city"},
         {done:function(){return !!S.playerAllianceId;}, text:"Join an alliance — Deliriously Amused [DA] is recruiting, and only an alliance can storm the Heartspire.", tab:"alliance"},
-        {done:function(){return (S.stats.gathers||0)>=1;}, text:"Go to the Kingdom map and Gather from a Grain or Timber tile near 487:512.", tab:"map"},
-        {done:function(){return S.stats.monstersSlain>=1;}, text:"Hunt the Lv 1 Valebeast lair near 483:515 on the Kingdom map — loot funds your hero.", tab:"map"},
+        {done:function(){return (S.stats.gathers||0)>=1;}, text:"Go to the Kingdom map and Gather from a Grain or Timber tile near 218:512.", tab:"map"},
+        {done:function(){return S.stats.monstersSlain>=1;}, text:"Hunt the Lv 1 Valebeast lair near 214:515 on the Kingdom map — loot funds your hero.", tab:"map"},
         {done:function(){return S.hero.level>=2;}, text:"Level your hero to Lv 2 by hunting, then spend the skill point in the Hero tab.", tab:"hero"},
         {done:function(){var t=0; for(var k2 in S.hero.gear) t+=S.hero.gear[k2]; return t>=1;}, text:"Craft your first hero gear piece in the Forge (Hero tab).", tab:"hero"},
         {done:function(){return g(S.buildings,"stronghold")>=5;}, text:"Push Emberhold to Lv 5 — T3 troops and the mid-game open here.", tab:"city"},
         {done:function(){return S.kePoints>=100;}, text:"Earn 100 Kill Event points: scout, then attack an unshielded neighbour from the Kingdom map.", tab:"map"},
         {done:function(){return g(S.buildings,"trapforge")>=2;}, text:"Raise the Forge to Lv 2, and set 50+ traps from the Shardwall screen.", tab:"city"},
-        {done:function(){return S.wonderHolder===S.playerAllianceId && !!S.playerAllianceId;}, text:"Storm the Heartspire at 500:500 with your alliance and take the Vale's crown.", tab:"map"}
+        {done:function(){return S.wonderHolder===S.playerAllianceId && !!S.playerAllianceId;}, text:"Storm the Heartspire at 256:512 with your alliance and take the Vale's crown.", tab:"map"}
       ];
       for(var i=0;i<steps.length;i++){ if(!steps[i].done()) return {text:"Step "+(i+1)+"/"+steps.length+": "+steps[i].text, tab:steps[i].tab, idx:i}; }
       return {text:"Hold the Heartspire, top the leaderboard, chase Lv 21 and T5 Mythic troops — and make kingdom chat talk about you.", tab:"map", idx:steps.length};
@@ -2110,26 +2378,22 @@
     }
     function renderMap(now) {
       var holder = allianceById(S.wonderHolder);
-      var VW=28, VH=22; // view window in kingdom coords
+      // Zoom: the view window is the base 26x30 kingdom coords divided
+      // by ui.mapZoom — out to a 68x79 stretch of kingdom at 0.38x, in
+      // to a 9x11 close-up at 2.8x. Moderate ends, by design.
+      var mz = ui.mapZoom || 1;
+      var VW=Math.round(clamp(26/mz, 9, 80)), VH=Math.round(clamp(30/mz, 11, 92)); // view window in kingdom coords
       var x0=ui.mapCx-Math.floor(VW/2), y0=ui.mapCy-Math.floor(VH/2);
       mapView = { x0: x0, y0: y0, VW: VW, VH: VH }; // the map-fx loop draws in this window
       function pctX(x){ return ((x-x0)/VW*100); }
       function pctY(y){ return ((y-y0)/VH*100); }
       function inView(x,y){ var px=pctX(x), py=pctY(y); return px>-4&&px<104&&py>-4&&py<104; }
-      var html = '<section class="panel"><h2>🗺️ The Shattered Vale — Kingdom ' + ui.mapCx + ':' + ui.mapCy + '</h2>' +
-        '<p class="small" style="margin:0">The <b>Heartspire (500:500)</b> is held by <strong>' + (holder ? "[" + holder.tag + "] " + esc(holder.name) : "no one") + "</strong>. " +
-        (S.playerAllianceId ? "Your alliance can storm it." : "Join an alliance to storm it.") + ' • March slots: ' + S.marches.length + '/3</p>' +
-        '<div class="row wrap" style="margin-top:0.5rem"><button class="btn-ember btn-sm" data-act="wonder-info">About the Heartspire</button><button class="btn-stone btn-sm" data-act="goto-home">My Emberhold (487:512)</button><button class="btn-stone btn-sm" data-act="goto-wonder">Heartspire</button><button class="btn-stone btn-sm" data-act="bookmark-add">Bookmark this view</button></div>' +
-        '<div class="row wrap" style="margin-top:0.4rem"><span class="dim small">Bookmarks:</span>' + (S.bookmarks||[]).map(function(bm,bi){ return '<button class="btn-stone btn-sm" data-act="bookmark-go" data-id="'+bi+'">'+esc(bm.name)+' '+bm.x+':'+bm.y+'</button>'; }).join("") + '</div></section>';
-
-      html += '<section class="panel"><div class="map-nav"><strong class="num">' + ui.mapCx + " : " + ui.mapCy + '</strong>' +
-        '<button class="btn-stone btn-sm" data-act="pan" data-dx="0" data-dy="-10" aria-label="Pan north">↑ N</button>' +
-        '<button class="btn-stone btn-sm" data-act="pan" data-dx="0" data-dy="10" aria-label="Pan south">↓ S</button>' +
-        '<button class="btn-stone btn-sm" data-act="pan" data-dx="-10" data-dy="0" aria-label="Pan west">← W</button>' +
-        '<button class="btn-stone btn-sm" data-act="pan" data-dx="10" data-dy="0" aria-label="Pan east">→ E</button>' +
-        '<span class="row" style="gap:0.3rem"><input id="goto-x" type="number" inputmode="numeric" min="0" max="999" placeholder="X" aria-label="Go to X" /><input id="goto-y" type="number" inputmode="numeric" min="0" max="999" placeholder="Y" aria-label="Go to Y" /><button class="btn-stone btn-sm" data-act="goto">Go</button></span></div>';
-
-      html += '<div class="map-scroll" style="margin-top:0.6rem"><div class="terrain" role="group" aria-label="Kingdom terrain map — tap a castle, tile or lair">';
+      var panStep = Math.max(2, Math.round(VW * 0.35));
+      // The map is the whole screen: no header panel, no explainer —
+      // the terrain fills the frame and the tools float on it.
+      var html = '<div class="map-screen"><div class="map-scroll"><div class="terrain" role="group" aria-label="Kingdom terrain map — drag to pan, pinch or use the buttons to zoom, tap a castle, tile or lair">';
+      html += '<div class="map-topbar"><span class="map-chip">📍 <b class="num">' + ui.mapCx + ':' + ui.mapCy + '</b> · K:1' + (holder ? ' · 💎 [' + holder.tag + ']' : ' · 💎 open') + (S.marches.length ? ' · ⚔️ ' + S.marches.length + '/3' : '') + '</span>' +
+        '<span class="map-tools"><button data-act="map-zoom" data-d="in" aria-label="Zoom the map in">+</button><button data-act="map-zoom" data-d="out" aria-label="Zoom the map out">−</button><button data-act="map-zoom" data-d="home" aria-label="Back to Emberhold">⌂</button><button data-act="goto-wonder" aria-label="Jump to the Heartspire">💎</button></span></div>';
       // decorative labels
       html += '<span style="position:absolute;left:6%;top:8%;font-size:.62rem;font-weight:800;color:#14532d;background:rgba(255,255,255,.55);padding:.1rem .4rem;border-radius:999px">🌲 Shardwood Forest</span>';
       html += '<span style="position:absolute;right:5%;top:10%;font-size:.62rem;font-weight:800;color:#0c4a6e;background:rgba(255,255,255,.6);padding:.1rem .4rem;border-radius:999px">💧 Lake Mirrow</span>';
@@ -2138,11 +2402,26 @@
       // fx layer carries the marching columns and the roaming beasts.
       // Both are positioned each frame by the map-fx loop (see below) —
       // render() only lays down the empty stages.
+      // Coordinate grid: faint lines every 32 in X and 64 in Y, so the
+      // 512x1024 space reads as a measured kingdom, not a backdrop.
+      var gridPath = "";
+      for (var gx = Math.ceil(x0 / 32) * 32; gx <= x0 + VW; gx += 32) gridPath += "M" + ((gx - x0) / VW * 100) + " 0V100";
+      for (var gy = Math.ceil(y0 / 64) * 64; gy <= y0 + VH; gy += 64) gridPath += "M0 " + ((gy - y0) / VH * 100) + "H100";
+      html += '<svg class="map-gridlines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="' + gridPath + '" stroke="rgba(255,255,255,.10)" stroke-width="0.35" fill="none"/></svg>';
+      // The Heartspire Forest: no shields work inside it, marches crawl.
+      if (inView(256, 512) || (236 > x0 && 236 < x0 + VW) || (462 > y0 && 462 < y0 + VH)) {
+        html += '<div class="forest-zone" style="left:' + pctX(236) + '%;top:' + pctY(462) + '%;width:' + (40 / VW * 100) + '%;height:' + (100 / VH * 100) + '%"><span>\u{1F332} Heartspire Forest — no shields, slow marches</span></div>';
+      }
+      // Hive labels where an alliance lives shoulder to shoulder.
+      ALLIANCES.forEach(function (a) {
+        var hc = HIVES[a.id];
+        if (hc && inView(hc[0], hc[1])) html += '<span class="hive-label" style="left:' + pctX(hc[0]) + '%;top:' + (pctY(hc[1]) - 13) + '%">[' + a.tag + '] hive</span>';
+      });
       html += '<svg id="war-svg" class="war-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg><div id="map-fx" class="map-fx"></div>';
       // wonder
-      if(inView(WONDER_X,WONDER_Y)) html+='<button class="mtile" style="left:'+pctX(WONDER_X)+'%;top:'+pctY(WONDER_Y)+'%" data-act="tile-wonder"><span class="icon">'+mapIcon("wonder")+'</span><span class="tag"><b>💎 HEARTSPIRE</b>'+(holder?holder.tag+" holds":"Unclaimed")+' • 500:500</span></button>';
+      if(inView(WONDER_X,WONDER_Y)) html+='<button class="mtile" style="left:'+pctX(WONDER_X)+'%;top:'+pctY(WONDER_Y)+'%" data-act="tile-wonder"><span class="icon">'+mapIcon("wonder")+'</span><span class="tag"><b>💎 HEARTSPIRE</b>'+(holder?holder.tag+" holds":"Unclaimed")+' • 256:512</span></button>';
       // player
-      if(inView(PLAYER_X,PLAYER_Y)) html+='<button class="mtile me" style="left:'+pctX(PLAYER_X)+'%;top:'+pctY(PLAYER_Y)+'%" data-act="tile-player"><span class="icon">'+mapIcon("player")+'</span><span class="tag"><b>🏰 Emberhold — YOU</b>'+fmtK(playerPower(S))+' • 487:512</span></button>';
+      if(inView(PLAYER_X,PLAYER_Y)) html+='<button class="mtile me" style="left:'+pctX(PLAYER_X)+'%;top:'+pctY(PLAYER_Y)+'%" data-act="tile-player"><span class="icon">'+mapIcon("player")+'</span><span class="tag"><b>🏰 Emberhold — YOU</b>'+fmtK(playerPower(S))+' • '+PLAYER_X+':'+PLAYER_Y+'</span></button>';
       // bots in view (plus nearest few if none in view, so map never looks empty)
       var botsIn=S.bots.filter(function(b){return inView(b.x,b.y);});
       if(botsIn.length<4){
@@ -2151,11 +2430,11 @@
         // reposition display: clamp into view for showcase when panned far away — keep true coords in tag
         botsIn.forEach(function(b,idx){
           var px=12+ (idx%3)*34 + (idx>2?8:0); var py= idx<3?28:68;
-          html+='<button class="mtile'+(b.shielded?" shielded":"")+'" style="left:'+px+'%;top:'+py+'%" data-act="tile-bot" data-id="'+b.id+'"><span class="icon">'+mapIcon("bot")+'</span><span class="tag"><b>['+allianceTag(b.allianceId)+'] '+esc(b.name)+'</b>'+fmtK(b.power)+(b.shielded?" • 🛡️ Shield":"")+' • '+b.x+':'+b.y+'</span></button>';
+          html+='<button class="mtile'+(b.shielded?" shielded":"")+((b.burningUntil||0)>now?" burning":"")+'" style="left:'+px+'%;top:'+py+'%" data-act="tile-bot" data-id="'+b.id+'"><span class="icon" style="transform:scale('+(0.84+botShLvl(b)*0.02).toFixed(2)+')">'+mapIcon("bot")+'</span><span class="tag"><b>['+allianceTag(b.allianceId)+'] '+esc(b.name)+'</b>'+fmtK(b.power)+' • SH '+botShLvl(b)+(b.shielded?" • 🛡️ Shield":"")+' • '+b.x+':'+b.y+'</span></button>';
         });
       } else {
         botsIn.forEach(function(b){
-          html+='<button class="mtile'+(b.shielded?" shielded":"")+'" style="left:'+pctX(b.x)+'%;top:'+pctY(b.y)+'%" data-act="tile-bot" data-id="'+b.id+'"><span class="icon">'+mapIcon("bot")+'</span><span class="tag"><b>['+allianceTag(b.allianceId)+'] '+esc(b.name)+'</b>'+fmtK(b.power)+(b.shielded?" • 🛡️ Shield":"")+'</span></button>';
+          html+='<button class="mtile'+(b.shielded?" shielded":"")+((b.burningUntil||0)>now?" burning":"")+'" style="left:'+pctX(b.x)+'%;top:'+pctY(b.y)+'%" data-act="tile-bot" data-id="'+b.id+'"><span class="icon" style="transform:scale('+(0.84+botShLvl(b)*0.02).toFixed(2)+')">'+mapIcon("bot")+'</span><span class="tag"><b>['+allianceTag(b.allianceId)+'] '+esc(b.name)+'</b>'+fmtK(b.power)+' • SH '+botShLvl(b)+(b.shielded?" • 🛡️ Shield":"")+'<br/>'+b.x+':'+b.y+'</span></button>';
         });
       }
       // tiles in view
@@ -2170,21 +2449,26 @@
         });
       } else {
         tilesIn.slice(0,18).forEach(function(t){
-          if(t.kind==="resource") html+='<button class="mtile" style="left:'+pctX(t.x)+'%;top:'+pctY(t.y)+'%" data-act="tile-tile" data-id="'+t.id+'"><span class="icon">'+mapIcon("resource",t.resType)+'</span><span class="tag"><b>'+RES_NAMES[t.resType]+' Lv '+t.level+'</b></span></button>';
-          else if(t.kind==="trial") html+='<button class="mtile" style="left:'+pctX(t.x)+'%;top:'+pctY(t.y)+'%" data-act="tile-tile" data-id="'+t.id+'"><span class="icon fx-pulse">'+mapIcon("trial")+'</span><span class="tag"><b>'+esc(t.name)+' Lv '+t.level+'</b>Divine Trial</span></button>';
-          else html+='<button class="mtile" style="left:'+pctX(t.x)+'%;top:'+pctY(t.y)+'%" data-act="tile-tile" data-id="'+t.id+'"><span class="icon">'+mapIcon("lair")+'</span><span class="tag"><b>'+esc(t.name)+' Lv '+t.level+'</b>Might '+fmt(t.power)+'</span></button>';
+          if(t.kind==="resource") html+='<button class="mtile" style="left:'+pctX(t.x)+'%;top:'+pctY(t.y)+'%" data-act="tile-tile" data-id="'+t.id+'"><span class="icon">'+mapIcon("resource",t.resType)+'</span><span class="tag"><b>'+RES_NAMES[t.resType]+' Lv '+t.level+'</b>'+t.x+':'+t.y+'</span></button>';
+          else if(t.kind==="trial") html+='<button class="mtile" style="left:'+pctX(t.x)+'%;top:'+pctY(t.y)+'%" data-act="tile-tile" data-id="'+t.id+'"><span class="icon fx-pulse">'+mapIcon("trial")+'</span><span class="tag"><b>'+esc(t.name)+' Lv '+t.level+'</b>Divine Trial • '+t.x+':'+t.y+'</span></button>';
+          else html+='<button class="mtile" style="left:'+pctX(t.x)+'%;top:'+pctY(t.y)+'%" data-act="tile-tile" data-id="'+t.id+'"><span class="icon">'+mapIcon("lair")+'</span><span class="tag"><b>'+esc(t.name)+' Lv '+t.level+'</b>Might '+fmt(t.power)+' • '+t.x+':'+t.y+'</span></button>';
         });
       }
-      html += "</div></div>";
-      html += '<p class="dim small">Painted Vale terrain with the shard-isles beyond. Every live march draws a <b>war line</b> — red to attack, green to gather, pale for scouts, gold for rallies — with its column marching along it: a handful of troops walks in single file, a great host rolls out ranks wide. Your hero leads from the front when marching. Beasts now <b>roam</b> around their lairs — tap one to hunt it where it stands. Tap a castle to scout / attack / rally, a farm, forest, quarry or mine to gather, a lair to hunt its nest, and a glowing Trial to face a god\'s avatar for a relic. Blue ring = peace shield. Scouting or attacking drops yours.</p>';
-      if (S.marches.length) { html += "<h3>Marches</h3>" + queueListHtml(now); }
-      if ((S.botMarches || []).length) {
-        html += "<h3>Kingdom War Traffic</h3>" + S.botMarches.map(function (bm) {
-          return '<div class="queue-item"><span class="grow">' + esc(bm.owner) + ' — ' + bm.kind + ' host <span class="dim tiny">' + fmt(bm.troops) + ' troops · ' + (bm.phase === "out" ? "marching out" : "returning") + ' · ' + bm.tx + ':' + bm.ty + '</span></span><span class="cd teal">' + countdown(bm.endsAt, now) + "</span></div>";
-        }).join("");
-      }
-      html += "</section>";
-      html += '<section class="panel"><h2>Kingdom Chat</h2>' + chatHtml("kingdom") + "</section>";
+      // Travel tools float on the terrain's lower edge: pan arrows,
+      // coordinate go-to, quick search and bookmarks — the same kit
+      // as before, riding on the map instead of crowding it off the
+      // screen. Marches and kingdom chat live on the City screen and
+      // the chat strip; this screen is just the map.
+      html += '<div class="map-bottombar"><div class="map-ctl">' +
+        '<button class="btn-stone btn-sm" data-act="pan" data-dx="0" data-dy="-' + panStep + '" aria-label="Pan north">↑</button>' +
+        '<button class="btn-stone btn-sm" data-act="pan" data-dx="0" data-dy="' + panStep + '" aria-label="Pan south">↓</button>' +
+        '<button class="btn-stone btn-sm" data-act="pan" data-dx="-' + panStep + '" data-dy="0" aria-label="Pan west">←</button>' +
+        '<button class="btn-stone btn-sm" data-act="pan" data-dx="' + panStep + '" data-dy="0" aria-label="Pan east">→</button>' +
+        '<input id="goto-x" type="number" inputmode="numeric" min="0" max="511" placeholder="X" aria-label="Go to X" /><input id="goto-y" type="number" inputmode="numeric" min="0" max="1023" placeholder="Y" aria-label="Go to Y" /><button class="btn-stone btn-sm" data-act="goto">Go</button>' +
+        '<button class="btn-stone btn-sm" data-act="wonder-info">💎 Spire</button><button class="btn-stone btn-sm" data-act="goto-home">🏰 Mine</button><button class="btn-stone btn-sm" data-act="bookmark-add">🔖 Mark</button>' +
+        (S.bookmarks||[]).map(function(bm,bi){ return '<button class="btn-stone btn-sm" data-act="bookmark-go" data-id="'+bi+'">'+esc(bm.name)+' '+bm.x+':'+bm.y+'</button>'; }).join("") +
+        '</div><div class="map-ctl"><span class="dim small">Find:</span><select id="qs-level" class="troop-input" aria-label="Quick search level"><option value="0">Any Lv</option>' + [1,2,3,4,5,6].map(function (l) { return '<option value="' + l + '">Lv ' + l + '</option>'; }).join("") + '</select><button class="btn-stone btn-sm" data-act="quick-search" data-kind="resource">Resource tile</button><button class="btn-stone btn-sm" data-act="quick-search" data-kind="monster">Monster</button><button class="btn-stone btn-sm" data-act="quick-search" data-kind="city">Open city</button></div></div>';
+      html += "</div></div></div>";
       return html;
     }
 
@@ -2201,7 +2485,7 @@
       if (channel === "alliance" && !S.playerAllianceId) out += '<p class="dim small">Join an alliance to use alliance chat.</p>';
       else if (!msgs.length) out += '<p class="dim small">Quiet in here. Say something.</p>';
       msgs.forEach(function (m) {
-        out += '<div class="chat-msg"><span class="who">' + esc(m.author) + '</span><span class="when">' + ago(m.at, now) + '</span><br />' + esc(m.text) + "</div>";
+        out += '<div class="chat-msg"><span class="who">' + esc(m.author) + '</span><span class="when">' + ago(m.at, now) + '</span>' + (m.replyTo ? '<span class="reply-note">\u{21A9} replying to ' + esc(m.replyTo) + '</span>' : '') + '<br />' + renderChatText(m.text) + "</div>";
       });
       out += "</div>";
       out += '<form class="chat-form" data-chat-form="' + channel + '"><input type="text" maxlength="240" placeholder="Message ' + channel + ' chat…" aria-label="Message ' + channel + ' chat" /><button class="btn-ember" type="submit">Send</button></form>';
@@ -2354,6 +2638,7 @@
         actions = '<button class="btn-stone grow" data-act="march" data-kind="scout" data-bot="' + bot.id + '">Scout</button>' +
           '<button class="btn-war grow" data-act="march" data-kind="attack" data-bot="' + bot.id + '">Attack</button>' +
           '<button class="btn-ember grow" data-act="march" data-kind="rally" data-bot="' + bot.id + '">Rally</button>';
+        sub += " · Stronghold Lv " + botShLvl(bot) + (inWonderForest(bot.x, bot.y) ? " · \u{1F332} Inside the Heartspire Forest — shields do not work here, and a city beaten here is hurled across the kingdom" : "");
         sub += " · Patron god: " + godById(bot.god || "neoktis").name;
       } else if (kind === "tile") {
         var tile = data;
@@ -2381,7 +2666,7 @@
       } else if (kind === "wonder") {
         var holder = allianceById(S.wonderHolder);
         title = "The Heartspire";
-        sub = "The crystal crown of the Vale at 500:500, held by " + (holder ? "[" + holder.tag + "] " + holder.name : "no one") + ". Storming it drops your shield and needs an alliance banner. Spoils: 500 Gold and 2 Crowns.";
+        sub = "The crystal crown of the Vale at 256:512, dead centre of the kingdom, held by " + (holder ? "[" + holder.tag + "] " + holder.name : "no one") + ". It stands in the Heartspire Forest: no peace shield works in those woods, marches crawl at half again their time, and a city beaten there is hurled to a random corner of the kingdom. Storming it drops your shield and needs an alliance banner. Spoils: 500 Gold and 2 Crowns.";
         actions = '<button class="btn-war grow" data-act="march" data-kind="wonder">Storm the Heartspire</button>';
       }
       var total = troopCount(S.troops);
@@ -2557,6 +2842,9 @@
       var now = Date.now();
       renderTopbar(now);
       var el = document.getElementById("screen");
+      // City and Map are locked game screens: <main> itself never
+      // scrolls there — all movement is pan/zoom inside the view.
+      el.classList.toggle("game-screen", ui.tab === "city" || ui.tab === "map");
       if (ui.tab === "city") {
         var oldVp = document.getElementById("city-viewport");
         var keepFocus = null;
@@ -2594,6 +2882,10 @@
       if (ui.suppressCityClick) {
         ui.suppressCityClick = false;
         if (ev.target.closest && ev.target.closest(".city-world")) return;
+      }
+      if (ui.suppressMapClick) {
+        ui.suppressMapClick = false;
+        if (ev.target.closest && ev.target.closest(".terrain")) return;
       }
       var tabBtn = ev.target.closest("[data-tab]");
       if (tabBtn) {
@@ -2636,8 +2928,15 @@
         case "city-zoom": {
           var zd = btn.getAttribute("data-d");
           if (zd === "home") { ui.cityZoom = 1; ui.cityFocus = { fx: 0.50, fy: 0.30 }; }
-          else ui.cityZoom = Math.round(clamp((ui.cityZoom || 1) * (zd === "in" ? 1.25 : 0.8), 0.7, 1.8) * 100) / 100;
+          else ui.cityZoom = Math.round(clamp((ui.cityZoom || 1) * (zd === "in" ? 1.3 : 1 / 1.3), 0.32, 2.4) * 100) / 100;
           ui.cityFocusDirty = true;
+          render();
+          break;
+        }
+        case "map-zoom": {
+          var md = btn.getAttribute("data-d");
+          if (md === "home") { ui.mapZoom = 1; ui.mapCx = PLAYER_X; ui.mapCy = PLAYER_Y; }
+          else ui.mapZoom = Math.round(clamp((ui.mapZoom || 1) * (md === "in" ? 1.4 : 1 / 1.4), 0.38, 2.8) * 100) / 100;
           render();
           break;
         }
@@ -2684,16 +2983,40 @@
         case "gift": run(function () { return actClaimGift(); }); break;
         case "ke-claim": run(function () { return actClaimKeReward(Number(btn.getAttribute("data-id"))); }); break;
         case "chat-chan": ui.chatChannel = btn.getAttribute("data-ch"); render(); break;
+        case "coord-goto":
+          ui.tab = "map";
+          ui.mapCx = clamp(Number(btn.getAttribute("data-x")) || 0, 0, 511);
+          ui.mapCy = clamp(Number(btn.getAttribute("data-y")) || 0, 0, 1023);
+          closeModal(); render(); scrollMainTop();
+          toast("Map jumped to " + ui.mapCx + ":" + ui.mapCy + ".");
+          break;
+        case "quick-search": {
+          var qk = btn.getAttribute("data-kind");
+          var ql = Number((document.getElementById("qs-level") || {}).value || 0);
+          var qcand = null, qbd = 1e12, qnow = Date.now();
+          function qdist(x, y) { return Math.abs(x - PLAYER_X) + Math.abs(y - PLAYER_Y); }
+          if (qk === "city") {
+            S.bots.forEach(function (b) { if (b.shielded) return; var d = qdist(b.x, b.y); if (d < qbd) { qbd = d; qcand = { x: b.x, y: b.y, label: b.name + " [" + allianceTag(b.allianceId) + "]" }; } });
+          } else if (qk === "monster") {
+            (S.roamers || []).forEach(function (r) { if (r.mode === "gone") return; if (ql && r.level !== ql) return; var p = roamerPos(r, qnow); var d = qdist(p.x, p.y); if (d < qbd) { qbd = d; qcand = { x: Math.round(p.x), y: Math.round(p.y), label: r.name + " Lv " + r.level }; } });
+          } else {
+            S.tiles.forEach(function (t) { if (t.kind !== "resource") return; if (ql && t.level !== ql) return; var d = qdist(t.x, t.y); if (d < qbd) { qbd = d; qcand = { x: t.x, y: t.y, label: RES_NAMES[t.resType] + " Lv " + t.level }; } });
+          }
+          if (qcand) { ui.mapCx = qcand.x; ui.mapCy = qcand.y; toast("Nearest: " + qcand.label + " at " + qcand.x + ":" + qcand.y + " — " + qbd + " tiles from Emberhold."); }
+          else toast("Nothing in the kingdom matches that search.", true);
+          render();
+          break;
+        }
         case "pan":
-          ui.mapCx = clamp(ui.mapCx + Number(btn.getAttribute("data-dx")), 0, 999);
-          ui.mapCy = clamp(ui.mapCy + Number(btn.getAttribute("data-dy")), 0, 999);
+          ui.mapCx = clamp(ui.mapCx + Number(btn.getAttribute("data-dx")), 0, 511);
+          ui.mapCy = clamp(ui.mapCy + Number(btn.getAttribute("data-dy")), 0, 1023);
           render(); break;
         case "goto-home": ui.mapCx = PLAYER_X; ui.mapCy = PLAYER_Y; render(); break;
         case "goto-wonder": ui.mapCx = WONDER_X; ui.mapCy = WONDER_Y; render(); break;
         case "goto": {
           var gx = Number(document.getElementById("goto-x").value), gy = Number(document.getElementById("goto-y").value);
           if (isFinite(gx) && isFinite(gy) && (document.getElementById("goto-x").value !== "" || document.getElementById("goto-y").value !== "")) {
-            ui.mapCx = clamp(Math.round(gx) || 0, 0, 999); ui.mapCy = clamp(Math.round(gy) || 0, 0, 999); render();
+            ui.mapCx = clamp(Math.round(gx) || 0, 0, 511); ui.mapCy = clamp(Math.round(gy) || 0, 0, 1023); render();
           }
           break;
         }
@@ -2752,27 +3075,143 @@
       run(function () { return actPostChat(channel, input.value); });
     });
 
-    // Drag to pan the city world with a mouse / pen (touch uses the
-    // viewport's native scroll). A real drag suppresses the click that
-    // follows it, so panning never opens a building by accident.
+    // Pan & zoom gestures — the only way the city and the map move.
+    // One finger / mouse drags pan; two fingers pinch to zoom (live
+    // transform feedback, committed to the real zoom on release);
+    // ctrl+wheel zooms the city, wheel zooms the map. A real drag
+    // suppresses the click that follows it, so panning never opens a
+    // building or a tile by accident. Both surfaces are
+    // touch-action:none — the page itself never scrolls or zooms.
     (function () {
-      var drag = null;
+      function pdist(a, b) { var dx = a.x - b.x, dy = a.y - b.y; return Math.sqrt(dx * dx + dy * dy); }
+      function suppressCity() { ui.suppressCityClick = true; setTimeout(function () { ui.suppressCityClick = false; }, 200); }
+      function suppressMap() { ui.suppressMapClick = true; setTimeout(function () { ui.suppressMapClick = false; }, 200); }
+
+      // ---- city ----
+      var cPts = {}, cDrag = null, cPinch = null;
       document.addEventListener("pointerdown", function (ev) {
-        if (ev.pointerType === "touch") return;
         var vp = ev.target.closest && ev.target.closest(".city-viewport");
         if (!vp) return;
-        drag = { vp: vp, x: ev.clientX, y: ev.clientY, sl: vp.scrollLeft, st: vp.scrollTop, moved: false };
+        cPts[ev.pointerId] = { x: ev.clientX, y: ev.clientY };
+        var ids = Object.keys(cPts);
+        if (ids.length === 2) {
+          var world = vp.firstChild, r = world ? world.getBoundingClientRect() : null;
+          cPinch = { d0: Math.max(24, pdist(cPts[ids[0]], cPts[ids[1]])), z0: ui.cityZoom || 1, k: 1, world: world,
+                     ox: r ? (cPts[ids[0]].x + cPts[ids[1]].x) / 2 - r.left : 0, oy: r ? (cPts[ids[0]].y + cPts[ids[1]].y) / 2 - r.top : 0 };
+          cDrag = null;
+        } else if (ids.length === 1) {
+          cDrag = { vp: vp, x: ev.clientX, y: ev.clientY, sl: vp.scrollLeft, st: vp.scrollTop, moved: false };
+        }
       });
       document.addEventListener("pointermove", function (ev) {
-        if (!drag) return;
-        var dx = ev.clientX - drag.x, dy = ev.clientY - drag.y;
-        if (Math.abs(dx) + Math.abs(dy) > 6) drag.moved = true;
-        if (drag.moved) { drag.vp.scrollLeft = drag.sl - dx; drag.vp.scrollTop = drag.st - dy; }
+        if (!cPts[ev.pointerId]) return;
+        cPts[ev.pointerId] = { x: ev.clientX, y: ev.clientY };
+        if (cPinch) {
+          var ids = Object.keys(cPts);
+          if (ids.length < 2 || !cPinch.world) return;
+          cPinch.k = pdist(cPts[ids[0]], cPts[ids[1]]) / cPinch.d0;
+          cPinch.world.style.transformOrigin = cPinch.ox + "px " + cPinch.oy + "px";
+          cPinch.world.style.transform = "scale(" + clamp(cPinch.z0 * cPinch.k, 0.32, 2.4) / cPinch.z0 + ")";
+        } else if (cDrag) {
+          var dx = ev.clientX - cDrag.x, dy = ev.clientY - cDrag.y;
+          if (Math.abs(dx) + Math.abs(dy) > 6) cDrag.moved = true;
+          if (cDrag.moved) { cDrag.vp.scrollLeft = cDrag.sl - dx; cDrag.vp.scrollTop = cDrag.st - dy; }
+        }
       });
-      document.addEventListener("pointerup", function () {
-        if (drag && drag.moved) { ui.suppressCityClick = true; setTimeout(function () { ui.suppressCityClick = false; }, 150); }
-        drag = null;
+      function cityEnd(ev) {
+        if (!cPts[ev.pointerId]) return;
+        delete cPts[ev.pointerId];
+        if (cPinch && Object.keys(cPts).length < 2) {
+          if (cPinch.world) { cPinch.world.style.transform = ""; cPinch.world.style.transformOrigin = ""; }
+          var nz = Math.round(clamp(cPinch.z0 * cPinch.k, 0.32, 2.4) * 100) / 100;
+          cPinch = null; cDrag = null;
+          suppressCity();
+          if (nz !== (ui.cityZoom || 1)) { ui.cityZoom = nz; render(); }
+        } else if (cDrag && Object.keys(cPts).length === 0) {
+          if (cDrag.moved) suppressCity();
+          cDrag = null;
+        }
+      }
+      document.addEventListener("pointerup", cityEnd);
+      document.addEventListener("pointercancel", cityEnd);
+
+      // ---- kingdom map ----
+      var mPts = {}, mDrag = null, mPinch = null;
+      document.addEventListener("pointerdown", function (ev) {
+        var t = ev.target.closest && ev.target.closest(".terrain");
+        if (!t || (ev.target.closest && ev.target.closest(".map-topbar,.map-bottombar"))) return;
+        mPts[ev.pointerId] = { x: ev.clientX, y: ev.clientY };
+        var ids = Object.keys(mPts);
+        if (ids.length === 2) {
+          mPinch = { d0: Math.max(24, pdist(mPts[ids[0]], mPts[ids[1]])), z0: ui.mapZoom || 1, k: 1, t: t };
+          mDrag = null;
+        } else if (ids.length === 1) {
+          // Capture geometry NOW: the per-second tick rebuilds the
+          // terrain node mid-drag, and a detached node's clientWidth
+          // reads 0 — committing against live geometry once hurled
+          // the view to the kingdom's edge.
+          mDrag = { t: t, x: ev.clientX, y: ev.clientY, cx: ui.mapCx, cy: ui.mapCy, moved: false,
+                    w: Math.max(1, t.clientWidth), h: Math.max(1, t.clientHeight),
+                    vw: mapView ? mapView.VW : 26, vh: mapView ? mapView.VH : 30 };
+        }
       });
+      document.addEventListener("pointermove", function (ev) {
+        if (!mPts[ev.pointerId]) return;
+        mPts[ev.pointerId] = { x: ev.clientX, y: ev.clientY };
+        if (mPinch) {
+          var ids = Object.keys(mPts);
+          if (ids.length < 2) return;
+          mPinch.k = pdist(mPts[ids[0]], mPts[ids[1]]) / mPinch.d0;
+          mPinch.t.style.transform = "scale(" + clamp(mPinch.z0 * mPinch.k, 0.38, 2.8) / mPinch.z0 + ")";
+        } else if (mDrag) {
+          var dx = ev.clientX - mDrag.x, dy = ev.clientY - mDrag.y;
+          if (Math.abs(dx) + Math.abs(dy) > 8) mDrag.moved = true;
+          if (mDrag.moved) mDrag.t.style.transform = "translate(" + dx + "px," + dy + "px)";
+          mDrag.dx = dx; mDrag.dy = dy;
+        }
+      });
+      function mapEnd(ev) {
+        if (!mPts[ev.pointerId]) return;
+        delete mPts[ev.pointerId];
+        if (mPinch && Object.keys(mPts).length < 2) {
+          mPinch.t.style.transform = "";
+          var nz = Math.round(clamp(mPinch.z0 * mPinch.k, 0.38, 2.8) * 100) / 100;
+          mPinch = null; mDrag = null;
+          suppressMap();
+          if (nz !== (ui.mapZoom || 1)) { ui.mapZoom = nz; render(); }
+        } else if (mDrag && Object.keys(mPts).length === 0) {
+          var t = mDrag.t;
+          t.style.transform = "";
+          if (mDrag.moved) {
+            ui.mapCx = clamp(Math.round(mDrag.cx - (mDrag.dx || 0) / mDrag.w * mDrag.vw), 0, 511);
+            ui.mapCy = clamp(Math.round(mDrag.cy - (mDrag.dy || 0) / mDrag.h * mDrag.vh), 0, 1023);
+            suppressMap();
+            render();
+          }
+          mDrag = null;
+        }
+      }
+      document.addEventListener("pointerup", mapEnd);
+      document.addEventListener("pointercancel", mapEnd);
+
+      // ---- wheel zoom (throttled: a trackpad burst is one gesture) ----
+      var wheelAt = 0;
+      document.addEventListener("wheel", function (ev) {
+        var t = ev.target.closest && ev.target.closest(".terrain");
+        var vp = ev.target.closest && ev.target.closest(".city-viewport");
+        if (!t && !(ev.ctrlKey && vp)) return;
+        ev.preventDefault();
+        var now = Date.now();
+        if (now - wheelAt < 90) return;
+        wheelAt = now;
+        if (t) {
+          ui.mapZoom = Math.round(clamp((ui.mapZoom || 1) * (ev.deltaY < 0 ? 1.12 : 1 / 1.12), 0.38, 2.8) * 100) / 100;
+          render();
+        } else {
+          ui.cityZoom = Math.round(clamp((ui.cityZoom || 1) * (ev.deltaY < 0 ? 1.12 : 1 / 1.12), 0.32, 2.4) * 100) / 100;
+          render();
+        }
+      }, { passive: false });
     })();
 
     // ------------------------------------------------- city ambience
@@ -2783,12 +3222,18 @@
     // stickers against the grounded buildings. The streets stay
     // clear until figures can meet the same standard.)
     var ambReduced = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    var ambLastL = -1, ambLastT = -1;
     function ambienceFrame() {
       requestAnimationFrame(ambienceFrame);
       var vp = document.getElementById("city-viewport");
       if (!vp || !vp.firstChild) return;
-      var world = vp.firstChild;
-      if (!ambReduced) {
+      // Parallax follows the pan only: when the viewport has not
+      // scrolled, nothing is repainted — a still city costs no
+      // compositing at all (the always-on repaint loop was part of
+      // what pushed mobile WebKit's layer budget over the edge).
+      if (!ambReduced && (vp.scrollLeft !== ambLastL || vp.scrollTop !== ambLastT)) {
+        ambLastL = vp.scrollLeft; ambLastT = vp.scrollTop;
+        var world = vp.firstChild;
         // Parallax: the horizon nets ~0.38× / 0.70× of the pan; the
         // near-edge framing ~1.16× / 1.10× — depth you can feel.
         var sky = world.querySelector(".layer-sky");
